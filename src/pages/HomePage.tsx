@@ -69,7 +69,7 @@ export function HomePage() {
 
       {/* 1. Full-width Hero Slider */}
       {slidesLoading ? (
-        <div className="h-[540px] sm:h-[600px] lg:h-[660px] w-full bg-[#101820] animate-pulse" />
+        <div className="h-[calc(100svh-100px)] min-h-[540px] max-h-[1040px] w-full bg-[#101820] animate-pulse" />
       ) : (
         <HeroSlider
           slides={slideData?.items || []}

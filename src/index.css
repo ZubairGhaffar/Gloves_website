@@ -60,8 +60,24 @@
   animation: kenBurnsZoom 8s ease-out forwards;
 }
 
+@keyframes heroThumbProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.hero-thumb-progress {
+  animation-name: heroThumbProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-ken-burns {
+  .hero-ken-burns,
+  .hero-thumb-progress {
     animation: none;
     transform: none;
   }
