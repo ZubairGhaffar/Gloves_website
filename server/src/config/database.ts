@@ -16,6 +16,7 @@ import type {
   QuoteRequest,
   SiteSettings,
 } from '../../../src/lib/types';
+import { DEFAULT_SHOWCASE_BY_SLUG } from '../../../src/lib/categoryShowcase';
 
 export interface StoredAdminUser extends AdminUser {
   passwordHash: string;
@@ -62,7 +63,16 @@ export function getDb(initialFactory?: () => DatabaseSchema): DatabaseSchema {
       const raw = fs.readFileSync(DB_PATH, 'utf8');
       const parsed = JSON.parse(raw) as DatabaseSchema;
       if (parsed && typeof parsed === 'object' && Array.isArray(parsed.categories)) {
+        // Idempotent enrichment: attach default layered showcase config only where missing.
+        let mutated = false;
+        parsed.categories.forEach((cat) => {
+          if (!cat.showcase && DEFAULT_SHOWCASE_BY_SLUG[cat.slug]) {
+            cat.showcase = { ...DEFAULT_SHOWCASE_BY_SLUG[cat.slug] };
+            mutated = true;
+          }
+        });
         cachedDb = parsed;
+        if (mutated) persistDb(cachedDb);
         return cachedDb;
       }
     } catch {

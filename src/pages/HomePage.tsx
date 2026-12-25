@@ -10,6 +10,7 @@ import { apiRequest } from '../lib/api';
 import type { Category, Certificate, Exhibition, HeroSlide, Product, SiteSettings } from '../lib/types';
 import { formatDateRange } from '../lib/utils';
 import { HeroSlider } from '../components/HeroSlider';
+import { ProductShowcaseSection } from '../components/showcase/ProductShowcaseSection';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { DynamicSEO } from '../components/DynamicSEO';
@@ -79,77 +80,9 @@ export function HomePage() {
         />
       )}
 
-      {/* 2. Explore Our Glove Range (10 DB-driven categories) */}
+      {/* 2. Layered Industrial Product Category Showcase */}
       {sectionFlags.showCategories && (
-        <section className="py-16 sm:py-24 bg-[#F4F5F7] industrial-surface-light">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#174D82] mb-2">
-                  Manufacturing Catalog
-                </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#101820] tracking-tight">
-                  {t('sections.exploreRange')}
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
-                  {t('sections.exploreSub')}
-                </p>
-              </div>
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#101820] hover:text-[#174D82] transition-colors whitespace-nowrap shrink-0"
-              >
-                {t('sections.viewAllProducts')}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {catsLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-                {Array.from({ length: 10 }).map((_, i) => (
-                  <div key={i} className="aspect-[4/5] bg-slate-200 animate-pulse" />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-                {categories.map((cat, idx) => (
-                  <motion.div
-                    key={cat.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.28) }}
-                  >
-                    <Link
-                      to={`/products?category=${cat.slug}`}
-                      className="group relative block aspect-[4/5] bg-[#101820] overflow-hidden"
-                    >
-                      <SafeImage
-                        src={cat.image}
-                        alt={cat.name}
-                        fallbackLabel={cat.name}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#101820]/90 via-[#101820]/30 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col justify-end">
-                        <p className="text-[11px] font-mono text-[#F5B820] tabular-nums mb-1">
-                          {cat.productCount ?? 0} SKU{(cat.productCount ?? 0) === 1 ? '' : 's'}
-                        </p>
-                        <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
-                          {cat.name}
-                        </h3>
-                        <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white/80 group-hover:text-[#F5B820] transition-colors">
-                          Explore
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                        </span>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <ProductShowcaseSection categories={categories} isLoading={catsLoading} />
       )}
 
       {/* 3. Featured Products Carousel */}

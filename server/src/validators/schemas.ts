@@ -40,11 +40,67 @@ export const updateAdminUserSchema = z.object({
   password: z.string().min(8).max(120).optional(),
 });
 
+export const categoryShowcaseSchema = z.object({
+  productImage: safeUrlSchema.optional(),
+  originalProductImage: safeUrlSchema.optional(),
+  isTransparentCutout: z.boolean().optional(),
+  iconUrl: safeUrlSchema.optional(),
+  iconKey: z
+    .enum([
+      'wrench',
+      'flame',
+      'truck',
+      'hard-hat',
+      'leaf',
+      'zap',
+      'droplets',
+      'snowflake',
+      'shield',
+      'layers',
+      'wallet',
+      'briefcase',
+      'package',
+      'globe',
+      'shopping-bag',
+    ])
+    .optional(),
+  accentColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex color like #F5B820.')
+    .optional(),
+  stageVariant: z
+    .enum([
+      'diagonal-charcoal',
+      'architectural-light',
+      'industrial-slate',
+      'split-angle',
+      'chevron-graphite',
+      'frame-grid',
+    ])
+    .optional(),
+  imageScale: z.coerce.number().min(0.7).max(1.65).optional(),
+  imageOffsetX: z.coerce.number().min(-40).max(40).optional(),
+  imageOffsetY: z.coerce.number().min(-45).max(35).optional(),
+  overflowAmount: z.coerce.number().min(0).max(50).optional(),
+  imageRotation: z.coerce.number().min(-25).max(25).optional(),
+  shortLabel: z.string().trim().max(80).optional(),
+  showInShowcase: z.boolean().optional(),
+});
+
+export const removeBackgroundSchema = z.object({
+  imageUrl: z.string().trim().min(1, 'Image URL is required.'),
+  fuzzPercent: z.coerce.number().min(2).max(28).default(10),
+  trim: z.boolean().default(true),
+  featherEdges: z.boolean().default(true),
+});
+
 export const categorySchema = z.object({
   name: z.string().trim().min(2, 'Category name is required.').max(100),
   slug: z.string().trim().max(120).optional(),
   description: z.string().trim().max(600).default(''),
   image: safeUrlSchema.default(''),
+  showcase: categoryShowcaseSchema.optional(),
   parentId: z.string().trim().nullable().optional(),
   displayOrder: z.coerce.number().int().min(0).max(9999).default(0),
   active: z.boolean().default(true),

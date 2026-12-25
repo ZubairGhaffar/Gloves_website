@@ -2,6 +2,7 @@ import path from 'path';
 import type { DatabaseSchema } from './config/database';
 import { UPLOADS_DIR } from './config/database';
 import { writeSimplePdf } from './utils/pdfGenerator';
+import { DEFAULT_SHOWCASE_BY_SLUG } from '../../src/lib/categoryShowcase';
 
 const IMG_ASSEMBLY = '/src/assets/images/hero_assembly_gloves_1798190449855.jpg';
 const IMG_WELDING = '/src/assets/images/hero_welding_gloves_1798190449518.jpg';
@@ -245,7 +246,10 @@ export function createSeedDatabase(): DatabaseSchema {
       createdAt: now,
       updatedAt: now,
     },
-  ];
+  ].map((cat) => ({
+    ...cat,
+    showcase: DEFAULT_SHOWCASE_BY_SLUG[cat.slug] ? { ...DEFAULT_SHOWCASE_BY_SLUG[cat.slug] } : undefined,
+  }));
 
   const products = [
     {

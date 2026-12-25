@@ -1,0 +1,1372 @@
+{
+  "adminUsers": [
+    {
+      "id": "66f3dea2-f5ee-4d75-a403-deaa0548c361",
+      "name": "admin",
+      "email": "zubairghaffar.1046@gmail.com",
+      "passwordHash": "$2b$12$/.dSRu0/spKgmCPM1J8aLeToDNceF89rvL3Jrg2v2g3vUoT9jM9VO",
+      "role": "super_admin",
+      "active": true,
+      "createdAt": "2026-12-25T09:39:55.358Z",
+      "lastLoginAt": "2026-12-25T10:30:04.352Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-assembly",
+      "name": "Assembly Gloves",
+      "slug": "assembly-gloves",
+      "description": "Precision-fit leather and breathable back gloves built for light manufacturing, electronics handling, and assembly lines.",
+      "image": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "parentId": null,
+      "displayOrder": 1,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/assembly-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_assembly_glove_1798195662198.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "wrench",
+        "accentColor": "#F5B820",
+        "stageVariant": "diagonal-charcoal",
+        "imageScale": 1.06,
+        "imageOffsetX": 12,
+        "imageOffsetY": -6,
+        "overflowAmount": 22,
+        "imageRotation": -5,
+        "shortLabel": "Precision & Dexterity",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-welding",
+      "name": "Welding Gloves",
+      "slug": "welding-gloves",
+      "description": "Split cowhide and grain goatskin welding gauntlets constructed for fabrication, MIG, STICK, and TIG workshops.",
+      "image": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "parentId": null,
+      "displayOrder": 2,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/welding-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_welding_glove_1798195664513.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "flame",
+        "accentColor": "#D97706",
+        "stageVariant": "split-angle",
+        "imageScale": 1.12,
+        "imageOffsetX": 12,
+        "imageOffsetY": -5,
+        "overflowAmount": 24,
+        "imageRotation": -8,
+        "shortLabel": "Heat & Fabrication",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-driving",
+      "name": "Driving Gloves",
+      "slug": "driving-gloves",
+      "description": "Full-grain cowhide and goatskin driver styles offering flexible dexterity for logistics, fleet, and utility work.",
+      "image": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "parentId": null,
+      "displayOrder": 3,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/driving-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_driving_glove_1798195663244.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "truck",
+        "accentColor": "#B45309",
+        "stageVariant": "architectural-light",
+        "imageScale": 1.06,
+        "imageOffsetX": 11,
+        "imageOffsetY": -6,
+        "overflowAmount": 22,
+        "imageRotation": 4,
+        "shortLabel": "Full-Grain Utility",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-canadian",
+      "name": "Canadian Gloves",
+      "slug": "canadian-gloves",
+      "description": "Reinforced split-leather rigger gloves with safety cuffs designed for heavy construction, timber, and material handling.",
+      "image": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "parentId": null,
+      "displayOrder": 4,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "",
+        "originalProductImage": "",
+        "isTransparentCutout": false,
+        "iconKey": "hard-hat",
+        "accentColor": "#F5B820",
+        "stageVariant": "chevron-graphite",
+        "imageScale": 1.02,
+        "imageOffsetX": 10,
+        "imageOffsetY": -4,
+        "overflowAmount": 18,
+        "imageRotation": -5,
+        "shortLabel": "Heavy Rigger Line",
+        "showInShowcase": false
+      }
+    },
+    {
+      "id": "cat-gardening",
+      "name": "Gardening Gloves",
+      "slug": "gardening-gloves",
+      "description": "Supple goatskin and durable split leather gloves tailored for landscaping, agriculture, and municipal groundskeeping.",
+      "image": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "parentId": null,
+      "displayOrder": 5,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "",
+        "originalProductImage": "",
+        "isTransparentCutout": false,
+        "iconKey": "leaf",
+        "accentColor": "#174D82",
+        "stageVariant": "architectural-light",
+        "imageScale": 1.02,
+        "imageOffsetX": 10,
+        "imageOffsetY": -4,
+        "overflowAmount": 18,
+        "imageRotation": 3,
+        "shortLabel": "Landscape & Utility",
+        "showInShowcase": false
+      }
+    },
+    {
+      "id": "cat-high-performance",
+      "name": "High-Performance Gloves",
+      "slug": "high-performance-gloves",
+      "description": "Ergonomic mechanics gloves combining synthetic palms, breathable stretch backs, and reinforced pinch points.",
+      "image": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "parentId": null,
+      "displayOrder": 6,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/hi-perf-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_hi_perf_glove_1798195665061.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "zap",
+        "accentColor": "#174D82",
+        "stageVariant": "industrial-slate",
+        "imageScale": 1.06,
+        "imageOffsetX": 14,
+        "imageOffsetY": -6,
+        "overflowAmount": 22,
+        "imageRotation": 5,
+        "shortLabel": "Technical Mechanics",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-oil-gas",
+      "name": "Oil & Gas Gloves",
+      "slug": "oil-gas-gloves",
+      "description": "Heavy-duty impact-protected work gloves with high-visibility dorsal TPR panels and textured grip palms.",
+      "image": "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+      "parentId": null,
+      "displayOrder": 7,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/oil-gas-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_oil_gas_glove_1798195664936.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "droplets",
+        "accentColor": "#EA580C",
+        "stageVariant": "chevron-graphite",
+        "imageScale": 1.08,
+        "imageOffsetX": 14,
+        "imageOffsetY": -5,
+        "overflowAmount": 22,
+        "imageRotation": -4,
+        "shortLabel": "Rig & Impact Armor",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-winter",
+      "name": "Winter Gloves",
+      "slug": "winter-gloves",
+      "description": "Thermal-lined leather and mechanics gloves engineered to maintain dexterity and warmth in cold-storage and outdoor sites.",
+      "image": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "parentId": null,
+      "displayOrder": 8,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "",
+        "originalProductImage": "",
+        "isTransparentCutout": false,
+        "iconKey": "snowflake",
+        "accentColor": "#174D82",
+        "stageVariant": "industrial-slate",
+        "imageScale": 1.02,
+        "imageOffsetX": 10,
+        "imageOffsetY": -4,
+        "overflowAmount": 18,
+        "imageRotation": -4,
+        "shortLabel": "Thermal Cold Sites",
+        "showInShowcase": false
+      }
+    },
+    {
+      "id": "cat-impact-cut",
+      "name": "High-Impact & Cut-Resistant Gloves",
+      "slug": "high-impact-cut-resistant-gloves",
+      "description": "HPPE knit shells paired with molded TPR impact protection and coated palms for demanding industrial tasks.",
+      "image": "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+      "parentId": null,
+      "displayOrder": 9,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "/src/assets/images/cutouts/cut-resistant-glove.png",
+        "originalProductImage": "/src/assets/images/cutout_cut_resistant_glove_1798195665745.jpg",
+        "isTransparentCutout": true,
+        "iconKey": "shield",
+        "accentColor": "#F5B820",
+        "stageVariant": "frame-grid",
+        "imageScale": 1.04,
+        "imageOffsetX": 15,
+        "imageOffsetY": -8,
+        "overflowAmount": 22,
+        "imageRotation": 5,
+        "shortLabel": "HPPE & Cut Protection",
+        "showInShowcase": true
+      }
+    },
+    {
+      "id": "cat-cotton",
+      "name": "Cotton Gloves",
+      "slug": "cotton-gloves",
+      "description": "Breathable cotton jersey, canvas, and inspection liner gloves for warehousing, packaging, and multi-layer use.",
+      "image": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "parentId": null,
+      "displayOrder": 10,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "showcase": {
+        "productImage": "",
+        "originalProductImage": "",
+        "isTransparentCutout": false,
+        "iconKey": "layers",
+        "accentColor": "#64748B",
+        "stageVariant": "frame-grid",
+        "imageScale": 1.02,
+        "imageOffsetX": 10,
+        "imageOffsetY": -4,
+        "overflowAmount": 18,
+        "imageRotation": 2,
+        "shortLabel": "Breathable Liners",
+        "showInShowcase": false
+      }
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-1",
+      "name": "Precision Grain Goatskin Assembly Glove",
+      "slug": "precision-grain-goatskin-assembly-glove",
+      "sku": "ZE-ASM-101",
+      "categoryId": "cat-assembly",
+      "subcategoryId": null,
+      "shortDescription": "Supple grain goatskin palm with breathable cotton/spandex back for fine industrial assembly.",
+      "description": "Sample catalog entry demonstrating an assembly-line leather work glove. Constructed with a smooth grain goatskin palm, keystone thumb pattern, and adjustable hook-and-loop wrist closure. Exact hide thickness, lining options, and compliance documentation are finalized upon client verification.",
+      "materials": [
+        "Grain Goatskin",
+        "Stretch Spandex Back",
+        "Neoprene Cuff"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Gray / Safety Gold",
+        "Black / White"
+      ],
+      "industries": [
+        "Automotive Assembly",
+        "Light Manufacturing",
+        "Warehousing"
+      ],
+      "features": [
+        "High Dexterity",
+        "Adjustable Cuff",
+        "Breathable Back"
+      ],
+      "specifications": [
+        {
+          "label": "Palm Material",
+          "value": "Selected grain goatskin (spec pending client confirmation)"
+        },
+        {
+          "label": "Thumb Style",
+          "value": "Keystone thumb"
+        },
+        {
+          "label": "Closure",
+          "value": "Hook-and-loop wrist strap"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+        "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "priceNote": "FOB / CIF bulk pricing available on quote request",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-2",
+      "name": "Lightweight Mechanics Fit Assembly Glove",
+      "slug": "lightweight-mechanics-fit-assembly-glove",
+      "sku": "ZE-ASM-104",
+      "categoryId": "cat-assembly",
+      "subcategoryId": null,
+      "shortDescription": "Contoured synthetic palm assembly glove designed for repetitive fastening and tool control.",
+      "description": "Sample catalog entry for precision tool handling and light component assembly. Features pre-curved fingers, double-stitched stress seams, and soft terry thumb wipe.",
+      "materials": [
+        "Synthetic Leather",
+        "Four-Way Stretch Mesh"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)"
+      ],
+      "colors": [
+        "Charcoal / Gold"
+      ],
+      "industries": [
+        "Electronics Handling",
+        "Logistics",
+        "Maintenance"
+      ],
+      "features": [
+        "Pre-Curved Fit",
+        "Double-Stitched Seams",
+        "Breathable Back"
+      ],
+      "specifications": [
+        {
+          "label": "Palm Construction",
+          "value": "Single-layer synthetic leather"
+        },
+        {
+          "label": "Cuff Style",
+          "value": "Elasticated slip-on"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-3",
+      "name": "Heavy Split Cowhide MIG/STICK Welding Gauntlet",
+      "slug": "heavy-split-cowhide-mig-stick-welding-gauntlet",
+      "sku": "ZE-WLD-201",
+      "categoryId": "cat-welding",
+      "subcategoryId": null,
+      "shortDescription": "Full-lined split cowhide welding gauntlet with extended forearm cuff and reinforced seams.",
+      "description": "Sample catalog entry showcasing a classic heavy fabrication welding glove. Built with select shoulder split cowhide leather, soft cotton jersey interior lining, and welted seam construction. Verified heat/flame test reports must be uploaded by the administrator before listing standard ratings.",
+      "materials": [
+        "Split Cowhide Leather",
+        "Cotton Jersey Lining",
+        "Heat-Resistant Thread"
+      ],
+      "sizes": [
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Chestnut Brown",
+        "Industrial Red",
+        "Gold / Natural"
+      ],
+      "industries": [
+        "Metal Fabrication",
+        "Shipbuilding",
+        "Steel Construction"
+      ],
+      "features": [
+        "Extended Cuff",
+        "Welted Seams",
+        "Full Lining"
+      ],
+      "specifications": [
+        {
+          "label": "Gauntlet Length",
+          "value": "14 inch (custom lengths available)"
+        },
+        {
+          "label": "Palm Pattern",
+          "value": "Gunn cut with wing thumb"
+        },
+        {
+          "label": "Lining",
+          "value": "Soft cotton fleece / jersey"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-4",
+      "name": "Grain Goatskin TIG Precision Welder",
+      "slug": "grain-goatskin-tig-precision-welder",
+      "sku": "ZE-WLD-208",
+      "categoryId": "cat-welding",
+      "subcategoryId": null,
+      "shortDescription": "Unlined supple grain palm paired with split cowhide cuff for precise TIG filler control.",
+      "description": "Sample catalog entry engineered for fine TIG welding operations where tactile control matters. Straight thumb orientation helps maintain rod grip.",
+      "materials": [
+        "Grain Goatskin",
+        "Split Cowhide Cuff"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Pearl White / Natural",
+        "Gold / Brown"
+      ],
+      "industries": [
+        "Stainless Fabrication",
+        "Aerospace Tooling",
+        "HVAC"
+      ],
+      "features": [
+        "High Dexterity",
+        "Extended Cuff",
+        "Lightweight Control"
+      ],
+      "specifications": [
+        {
+          "label": "Lining",
+          "value": "Unlined for tactile feel"
+        },
+        {
+          "label": "Cuff Length",
+          "value": "4 to 6 inch split cuff options"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+        "/src/assets/images/hero_welding_gloves_1798190449518.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-5",
+      "name": "Full-Grain Cowhide Fleet Driver Glove",
+      "slug": "full-grain-cowhide-fleet-driver-glove",
+      "sku": "ZE-DRV-301",
+      "categoryId": "cat-driving",
+      "subcategoryId": null,
+      "shortDescription": "Durable full-grain cowhide utility driver with shirred elastic wrist and keystone thumb.",
+      "description": "Sample driver glove entry suited for heavy transport, warehousing, and equipment operators seeking abrasion resistance with natural leather break-in comfort.",
+      "materials": [
+        "Full-Grain Cowhide"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Natural Cream",
+        "Safety Gold"
+      ],
+      "industries": [
+        "Logistics & Transport",
+        "Agriculture",
+        "General Contracting"
+      ],
+      "features": [
+        "Shirred Elastic Wrist",
+        "Abrasion Resistant Leather",
+        "Unlined Comfort"
+      ],
+      "specifications": [
+        {
+          "label": "Thumb Type",
+          "value": "Keystone thumb"
+        },
+        {
+          "label": "Hemmed Cuff",
+          "value": "Color-coded bias binding by size"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-6",
+      "name": "Split Leather Canadian Rigger Glove",
+      "slug": "split-leather-canadian-rigger-glove",
+      "sku": "ZE-CAN-401",
+      "categoryId": "cat-canadian",
+      "subcategoryId": null,
+      "shortDescription": "Heavy-duty split cowhide palm and knuckle strap paired with striped cotton canvas back.",
+      "description": "Sample Canadian rigger style built for demanding timber, masonry, and general construction handling. Includes rubberized safety cuff and cotton-lined palm.",
+      "materials": [
+        "Split Cowhide Leather",
+        "Cotton Canvas Back",
+        "Rubberized Cuff"
+      ],
+      "sizes": [
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Natural / Striped Blue",
+        "Gray / Red Stripe"
+      ],
+      "industries": [
+        "Construction",
+        "Scaffolding",
+        "Timber & Forestry"
+      ],
+      "features": [
+        "Reinforced Knuckle Strap",
+        "Rubberized Safety Cuff",
+        "Palm Lining"
+      ],
+      "specifications": [
+        {
+          "label": "Back Material",
+          "value": "Heavyweight cotton drill / canvas"
+        },
+        {
+          "label": "Cuff",
+          "value": "Starched or rubberized safety cuff"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-7",
+      "name": "Landscape & Utility Leather Gardening Glove",
+      "slug": "landscape-utility-leather-gardening-glove",
+      "sku": "ZE-GRD-502",
+      "categoryId": "cat-gardening",
+      "subcategoryId": null,
+      "shortDescription": "Soft goatskin leather palm with extended protective cuff for pruning and groundskeeping.",
+      "description": "Sample gardening and horticulture work glove combining flexible grip on hand tools with forearm protection against brush and abrasion.",
+      "materials": [
+        "Grain Goatskin",
+        "Split Cowhide Cuff"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)"
+      ],
+      "colors": [
+        "Tan / Olive",
+        "Natural / Gold"
+      ],
+      "industries": [
+        "Landscaping",
+        "Agriculture",
+        "Municipal Grounds"
+      ],
+      "features": [
+        "Supple Grip",
+        "Extended Cuff",
+        "Breathable"
+      ],
+      "specifications": [
+        {
+          "label": "Construction",
+          "value": "Gunn cut, reinforced palm patches"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+        "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-8",
+      "name": "Pro Series Mechanics Work Glove",
+      "slug": "pro-series-mechanics-work-glove",
+      "sku": "ZE-HPF-601",
+      "categoryId": "cat-high-performance",
+      "subcategoryId": null,
+      "shortDescription": "Reinforced palm padding, articulated knuckle flex panels, and secure hook-and-loop cuff.",
+      "description": "Sample high-performance mechanics glove designed for automotive service bays, industrial maintenance crews, and equipment assembly. Features double-layer wear zones in the thumb saddle and palm.",
+      "materials": [
+        "Synthetic Leather",
+        "Four-Way Stretch Back",
+        "Neoprene Wrist"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Charcoal / Safety Gold",
+        "All Black"
+      ],
+      "industries": [
+        "Automotive Service",
+        "Plant Maintenance",
+        "Heavy Equipment"
+      ],
+      "features": [
+        "Reinforced Palm",
+        "High Dexterity",
+        "Adjustable Cuff"
+      ],
+      "specifications": [
+        {
+          "label": "Palm Layering",
+          "value": "Dual-layer padded wear zones"
+        },
+        {
+          "label": "Closure",
+          "value": "TPR-tabbed hook-and-loop wrist strap"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+        "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-9",
+      "name": "Offshore Rig TPR Impact Safety Glove",
+      "slug": "offshore-rig-tpr-impact-safety-glove",
+      "sku": "ZE-OGS-701",
+      "categoryId": "cat-oil-gas",
+      "subcategoryId": null,
+      "shortDescription": "High-visibility dorsal TPR impact protection with wet-oil grip palm for demanding energy sites.",
+      "description": "Sample oil and gas glove entry illustrating dorsal thermoplastic rubber (TPR) knuckle and finger impact guards with oil-channeling palm grip. Specific ANSI/ISEA or EN impact classifications will be added strictly once client lab reports are verified.",
+      "materials": [
+        "Engineered Knit Shell",
+        "TPR Impact Guards",
+        "Sandy Nitrile Coating"
+      ],
+      "sizes": [
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)",
+        "3XL (12)"
+      ],
+      "colors": [
+        "High-Vis Gold / Charcoal"
+      ],
+      "industries": [
+        "Oil & Gas",
+        "Mining",
+        "Heavy Rigging"
+      ],
+      "features": [
+        "TPR Impact Protection",
+        "High-Visibility Back",
+        "Oil-Grip Palm"
+      ],
+      "specifications": [
+        {
+          "label": "Dorsal Protection",
+          "value": "Molded full-finger TPR impact ribs"
+        },
+        {
+          "label": "Cuff",
+          "value": "Extended ribbed knit cuff with pull tab"
+        },
+        {
+          "label": "Grip Finish",
+          "value": "Micro-sandy nitrile palm coating"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+        "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-10",
+      "name": "Insulated Thermal Leather Winter Work Glove",
+      "slug": "insulated-thermal-leather-winter-work-glove",
+      "sku": "ZE-WNT-801",
+      "categoryId": "cat-winter",
+      "subcategoryId": null,
+      "shortDescription": "Cold-weather leather driver with thermal fleece lining and wind-blocking knit wrist.",
+      "description": "Sample winter safety glove entry designed for cold-chain warehousing, snow clearance, and outdoor winter utilities. Internal thermal lining options include fleece or branded insulation pending customer specification.",
+      "materials": [
+        "Grain Cowhide Leather",
+        "Thermal Fleece Lining"
+      ],
+      "sizes": [
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Gold / Charcoal",
+        "Brown"
+      ],
+      "industries": [
+        "Cold Storage",
+        "Outdoor Utilities",
+        "Winter Construction"
+      ],
+      "features": [
+        "Thermal Lined",
+        "Wind Resistant",
+        "Reinforced Thumb"
+      ],
+      "specifications": [
+        {
+          "label": "Interior Lining",
+          "value": "Thermal fleece (grammage customizable)"
+        },
+        {
+          "label": "Wrist Style",
+          "value": "Snug elastic or knit storm cuff"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+        "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-11",
+      "name": "HPPE Shell Impact & Cut-Resistant Work Glove",
+      "slug": "hppe-shell-impact-cut-resistant-work-glove",
+      "sku": "ZE-IMP-901",
+      "categoryId": "cat-impact-cut",
+      "subcategoryId": null,
+      "shortDescription": "Engineered HPPE knit liner integrated with dorsal TPR armor and sandy nitrile grip palm.",
+      "description": "Sample high-impact and cut-resistant glove catalog entry. Engineered for sharp-edge handling, pipe fitting, and demolition workflows. Actual cut-level test results (EN 388 / ANSI) are deliberately omitted until client-verified lab certificates are supplied.",
+      "materials": [
+        "HPPE Engineered Knit",
+        "TPR Impact Guards",
+        "Sandy Nitrile Coating"
+      ],
+      "sizes": [
+        "S (7)",
+        "M (8)",
+        "L (9)",
+        "XL (10)",
+        "2XL (11)"
+      ],
+      "colors": [
+        "Charcoal / Safety Gold"
+      ],
+      "industries": [
+        "Oil & Gas",
+        "Glass & Metal Handling",
+        "Demolition"
+      ],
+      "features": [
+        "TPR Impact Protection",
+        "Oil-Grip Palm",
+        "High-Visibility Back"
+      ],
+      "specifications": [
+        {
+          "label": "Shell Gauge",
+          "value": "13-gauge seamless knit"
+        },
+        {
+          "label": "Thumb Crotch",
+          "value": "Reinforced nitrile saddle"
+        },
+        {
+          "label": "Palm Finish",
+          "value": "Textured sandy nitrile"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+        "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": true,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "prod-12",
+      "name": "Heavyweight Knitted Cotton Inspection Glove",
+      "slug": "heavyweight-knitted-cotton-inspection-glove",
+      "sku": "ZE-CTN-1001",
+      "categoryId": "cat-cotton",
+      "subcategoryId": null,
+      "shortDescription": "Breathable seamless-feel cotton liner available in natural finish or optional PVC dot palm.",
+      "description": "Sample cotton work glove entry for light handling, packaging, quality inspection, and thermal under-glove layering. Available in customizable GSM weights and cuff colors.",
+      "materials": [
+        "100% Cotton Jersey",
+        "Optional PVC Dots"
+      ],
+      "sizes": [
+        "M (8)",
+        "L (9)",
+        "XL (10)"
+      ],
+      "colors": [
+        "Natural White",
+        "Navy Blue"
+      ],
+      "industries": [
+        "Packaging",
+        "Quality Inspection",
+        "Warehousing"
+      ],
+      "features": [
+        "Breathable Back",
+        "Lightweight Control",
+        "Bulk Pack Ready"
+      ],
+      "specifications": [
+        {
+          "label": "Fabric Options",
+          "value": "Interlock, jersey, or string-knit cotton"
+        },
+        {
+          "label": "Packing",
+          "value": "12 pairs per polybag (customizable)"
+        }
+      ],
+      "certifications": [],
+      "images": [
+        "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg"
+      ],
+      "datasheetUrl": "/uploads/zenth-product-datasheet-sample.pdf",
+      "moq": "Confirmed on quotation",
+      "featured": false,
+      "status": "published",
+      "isSampleData": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "heroSlides": [
+    {
+      "id": "slide-1",
+      "title": "Protection Without Compromise",
+      "subtitle": "Industrial Assembly Series",
+      "description": "Precision-stitched assembly gloves manufactured in Sialkot for dependable dexterity across high-volume industrial lines.",
+      "desktopImage": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "mobileImage": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "categorySlug": "assembly-gloves",
+      "primaryCtaLabel": "Explore Assembly Gloves",
+      "primaryCtaHref": "/products?category=assembly-gloves",
+      "secondaryCtaLabel": "Request a Quote",
+      "secondaryCtaHref": "/quote",
+      "textAlignment": "left",
+      "overlayOpacity": 0.65,
+      "displayOrder": 1,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "slide-2",
+      "title": "Built for Demanding Industries",
+      "subtitle": "Welding Gloves",
+      "description": "Split cowhide and grain goatskin gauntlets crafted for fabrication shops, structural steel welding, and heavy metalwork.",
+      "desktopImage": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "mobileImage": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "categorySlug": "welding-gloves",
+      "primaryCtaLabel": "View Welding Range",
+      "primaryCtaHref": "/products?category=welding-gloves",
+      "secondaryCtaLabel": "Download Catalog",
+      "secondaryCtaHref": "/catalog",
+      "textAlignment": "left",
+      "overlayOpacity": 0.62,
+      "displayOrder": 2,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "slide-3",
+      "title": "Precision in Every Pair",
+      "subtitle": "High-Performance Gloves",
+      "description": "Ergonomic mechanics gloves with reinforced palm geometry and breathable backs engineered for all-shift comfort.",
+      "desktopImage": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "mobileImage": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "categorySlug": "high-performance-gloves",
+      "primaryCtaLabel": "Explore High-Performance",
+      "primaryCtaHref": "/products?category=high-performance-gloves",
+      "secondaryCtaLabel": "Request Samples",
+      "secondaryCtaHref": "/contact",
+      "textAlignment": "left",
+      "overlayOpacity": 0.58,
+      "displayOrder": 3,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "slide-4",
+      "title": "Engineered for Extreme Performance",
+      "subtitle": "Oil & Gas Gloves",
+      "description": "Impact-shielded rig gloves featuring dorsal TPR knuckle guards and textured wet-oil grip palms for energy operations.",
+      "desktopImage": "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+      "mobileImage": "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+      "categorySlug": "oil-gas-gloves",
+      "primaryCtaLabel": "Explore Oil & Gas",
+      "primaryCtaHref": "/products?category=oil-gas-gloves",
+      "secondaryCtaLabel": "Custom OEM Build",
+      "secondaryCtaHref": "/custom-manufacturing",
+      "textAlignment": "left",
+      "overlayOpacity": 0.65,
+      "displayOrder": 4,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "slide-5",
+      "title": "Impact and Cut-Resistant Lines",
+      "subtitle": "High-Impact & Cut-Resistant",
+      "description": "Engineered knit shells combined with molded dorsal protection for high-hazard industrial handling environments.",
+      "desktopImage": "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+      "mobileImage": "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+      "categorySlug": "high-impact-cut-resistant-gloves",
+      "primaryCtaLabel": "View Impact Series",
+      "primaryCtaHref": "/products?category=high-impact-cut-resistant-gloves",
+      "secondaryCtaLabel": "Request a Quote",
+      "secondaryCtaHref": "/quote",
+      "textAlignment": "left",
+      "overlayOpacity": 0.6,
+      "displayOrder": 5,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "slide-6",
+      "title": "Your Safety. Our Commitment.",
+      "subtitle": "Custom OEM Manufacturing",
+      "description": "Private-label glove manufacturing from leather tanning and custom stitching to branded export packaging built to your spec.",
+      "desktopImage": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "mobileImage": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "categorySlug": "",
+      "primaryCtaLabel": "Configure Custom Order",
+      "primaryCtaHref": "/custom-manufacturing",
+      "secondaryCtaLabel": "About Our Facility",
+      "secondaryCtaHref": "/about",
+      "textAlignment": "left",
+      "overlayOpacity": 0.68,
+      "displayOrder": 6,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "quotes": [],
+  "customInquiries": [],
+  "messages": [],
+  "exhibitions": [
+    {
+      "id": "ex-1",
+      "title": "A+A International Safety & Health Trade Fair",
+      "country": "Germany",
+      "location": "Düsseldorf",
+      "venue": "Messe Düsseldorf",
+      "hallBooth": "Hall / Booth confirmation pending",
+      "startDate": "2027-10-26",
+      "endDate": "2027-10-29",
+      "description": "Sample upcoming trade fair entry. Administrators can update booth numbers, confirmed dates, external links, and event photography directly from the Admin Dashboard.",
+      "image": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "gallery": [
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+        "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg"
+      ],
+      "externalLink": "https://www.aplusa-online.com",
+      "isFeaturedAnnouncement": true,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "ex-2",
+      "title": "Intersec International Safety Exhibition",
+      "country": "United Arab Emirates",
+      "location": "Dubai",
+      "venue": "Dubai World Trade Centre",
+      "hallBooth": "Booth details pending update",
+      "startDate": "2027-01-12",
+      "endDate": "2027-01-14",
+      "description": "Sample upcoming exhibition slot serving Middle East, African, and European industrial safety distributors.",
+      "image": "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+      "gallery": [
+        "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+        "/src/assets/images/hero_assembly_gloves_1798190449855.jpg"
+      ],
+      "externalLink": "https://intersec.ae.messefrankfurt.com",
+      "isFeaturedAnnouncement": false,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "ex-3",
+      "title": "International Safety & PPE Showcase (Archive)",
+      "country": "Germany",
+      "location": "Düsseldorf",
+      "venue": "Exhibition Hall",
+      "hallBooth": "Archive Record",
+      "startDate": "2025-11-04",
+      "endDate": "2025-11-07",
+      "description": "Sample past exhibition record demonstrating automatic Upcoming vs. Past classification based on event dates.",
+      "image": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "gallery": [
+        "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+        "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg"
+      ],
+      "externalLink": "",
+      "isFeaturedAnnouncement": false,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert-1",
+      "name": "SCCI Trade Body Membership (Reference Record)",
+      "issuingOrganization": "Sialkot Chamber of Commerce & Industry",
+      "scope": "Registered industrial safety glove manufacturer & exporter",
+      "issueDate": "",
+      "expiryDate": "",
+      "thumbnail": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "pdfUrl": "/uploads/zenth-membership-scci-sample.pdf",
+      "verifiedLabel": "Public registry verified — upload official scan",
+      "isSampleData": true,
+      "active": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "cert-2",
+      "name": "PGMEA Association Membership (Reference Record)",
+      "issuingOrganization": "Pakistan Gloves Manufacturers & Exporters Association",
+      "scope": "Gloves manufacturing & international export trade membership",
+      "issueDate": "",
+      "expiryDate": "",
+      "thumbnail": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "pdfUrl": "/uploads/zenth-membership-pgmea-sample.pdf",
+      "verifiedLabel": "Public registry verified — upload official scan",
+      "isSampleData": true,
+      "active": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "cert-3",
+      "name": "Internal Quality Control Overview (Sample Template)",
+      "issuingOrganization": "Zenth Enterprises QA Department",
+      "scope": "Incoming leather grading, cutting tolerance, stitching & pre-shipment inspection",
+      "issueDate": "",
+      "expiryDate": "",
+      "thumbnail": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "pdfUrl": "/uploads/zenth-quality-manual-sample.pdf",
+      "verifiedLabel": "Sample template — replace with client QMS docs",
+      "isSampleData": true,
+      "active": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "catalogs": [
+    {
+      "id": "catlog-1",
+      "title": "Zenth Enterprises Industrial Safety Gloves Catalog",
+      "edition": "2026 Export Edition (Sample PDF)",
+      "year": 2026,
+      "description": "Overview edition covering all 10 industrial glove categories, customization options, and export packing standards. Replace with the master print PDF from the admin panel.",
+      "coverImage": "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+      "pdfUrl": "/uploads/zenth-catalog-2026-sample.pdf",
+      "isCurrent": true,
+      "pageCount": 1,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "catlog-2",
+      "title": "Zenth Enterprises Workwear & Glove Archive",
+      "edition": "2025 Archive Edition (Sample PDF)",
+      "year": 2025,
+      "description": "Previous edition catalog kept accessible for returning distributors referencing legacy article families.",
+      "coverImage": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "pdfUrl": "/uploads/zenth-catalog-2025-sample.pdf",
+      "isCurrent": false,
+      "pageCount": 1,
+      "active": true,
+      "createdAt": "2026-12-25T09:29:37.647Z",
+      "updatedAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "subscribers": [],
+  "media": [
+    {
+      "id": "med-1",
+      "filename": "hero_assembly_gloves_1798190449855.jpg",
+      "originalName": "Assembly Gloves Hero Banner.jpg",
+      "url": "/src/assets/images/hero_assembly_gloves_1798190449855.jpg",
+      "mimeType": "image/jpeg",
+      "size": 482000,
+      "altText": "Technician wearing precision industrial assembly gloves",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "med-2",
+      "filename": "hero_welding_gloves_1798190449518.jpg",
+      "originalName": "Welding Gloves Hero Banner.jpg",
+      "url": "/src/assets/images/hero_welding_gloves_1798190449518.jpg",
+      "mimeType": "image/jpeg",
+      "size": 514000,
+      "altText": "Split cowhide welding gloves in fabrication workshop",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "med-3",
+      "filename": "hero_oil_gas_gloves_1798190450717.jpg",
+      "originalName": "Oil & Gas Impact Gloves.jpg",
+      "url": "/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg",
+      "mimeType": "image/jpeg",
+      "size": 498000,
+      "altText": "Oil and gas TPR impact safety gloves gripping steel valve",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "med-4",
+      "filename": "hero_impact_cut_gloves_1798190451280.jpg",
+      "originalName": "High-Impact Cut-Resistant Gloves.jpg",
+      "url": "/src/assets/images/hero_impact_cut_gloves_1798190451280.jpg",
+      "mimeType": "image/jpeg",
+      "size": 465000,
+      "altText": "High-impact cut-resistant safety gloves on brushed steel",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "med-5",
+      "filename": "hero_custom_manufacturing_1798190451797.jpg",
+      "originalName": "Manufacturing Facility Floor.jpg",
+      "url": "/src/assets/images/hero_custom_manufacturing_1798190451797.jpg",
+      "mimeType": "image/jpeg",
+      "size": 538000,
+      "altText": "Industrial safety glove stitching line and leather grading tables",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    },
+    {
+      "id": "med-6",
+      "filename": "cat_high_performance_gloves_1798190452649.jpg",
+      "originalName": "High-Performance Mechanics Gloves.jpg",
+      "url": "/src/assets/images/cat_high_performance_gloves_1798190452649.jpg",
+      "mimeType": "image/jpeg",
+      "size": 389000,
+      "altText": "Studio view of charcoal and gold high-performance mechanics gloves",
+      "uploadedBy": "Seed System",
+      "createdAt": "2026-12-25T09:29:37.647Z"
+    }
+  ],
+  "outbox": [],
+  "settings": {
+    "id": "site-settings",
+    "companyName": "Zenth Enterprises",
+    "tagline": "Industrial Safety Gloves & Personal Protective Equipment",
+    "intro": "Zenth Enterprises is a Sialkot-based manufacturer and international exporter of industrial safety gloves, leather work gloves, and personal protective equipment built for global wholesale distributors and industrial buyers.",
+    "address": "13 KM, Wazirabad Road, Near Sialkot-Lahore Motorway Interchange, Zenth Street, Mundair Khurd",
+    "city": "Sialkot, Punjab",
+    "country": "Pakistan",
+    "email": "info@zenthent.com",
+    "salesEmail": "info@zenthent.com",
+    "phone": "Update via Admin Dashboard",
+    "whatsapp": "",
+    "businessHours": "Mon – Sat · 09:00 – 18:00 PKT (Export Desk)",
+    "mapEmbedQuery": "Wazirabad Road, Mundair Khurd, Sialkot, Pakistan",
+    "socialLinks": {
+      "linkedin": "",
+      "facebook": "",
+      "instagram": "",
+      "youtube": ""
+    },
+    "sliderSettings": {
+      "autoplayMs": 6000,
+      "showIndicators": true,
+      "pauseOnHover": true
+    },
+    "homepageSections": {
+      "showCategories": true,
+      "showFeatured": true,
+      "showCapabilities": true,
+      "showCertifications": true,
+      "showExhibitions": true
+    },
+    "memberships": [
+      {
+        "name": "Sialkot Chamber of Commerce & Industry (SCCI)",
+        "description": "Registered trade and industrial manufacturing member in Sialkot, Pakistan."
+      },
+      {
+        "name": "Pakistan Gloves Manufacturers & Exporters Association (PGMEA)",
+        "description": "Recognized member representing Pakistan industrial and leather glove exporters."
+      }
+    ],
+    "announcement": {
+      "enabled": true,
+      "text": "Planning bulk OEM safety glove procurement for 2027? Request our latest export catalog or book an exhibition meeting.",
+      "href": "/exhibitions",
+      "linkLabel": "View Exhibitions"
+    },
+    "seo": {
+      "defaultTitle": "Zenth Enterprises – Industrial Safety Gloves & PPE Exporter",
+      "defaultDescription": "Manufacturer and exporter of assembly, welding, driving, Canadian, gardening, high-performance, oil & gas, winter, impact, and cotton gloves."
+    },
+    "updatedAt": "2026-12-25T09:29:37.647Z"
+  },
+  "counters": {
+    "quote": 0,
+    "customInquiry": 0
+  }
+}

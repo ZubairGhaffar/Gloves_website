@@ -10,12 +10,55 @@ export interface AdminUser {
   lastLoginAt?: string;
 }
 
+export type CategoryStageVariant =
+  | 'diagonal-charcoal'
+  | 'architectural-light'
+  | 'industrial-slate'
+  | 'split-angle'
+  | 'chevron-graphite'
+  | 'frame-grid';
+
+export type CategoryIconKey =
+  | 'wrench'
+  | 'flame'
+  | 'truck'
+  | 'hard-hat'
+  | 'leaf'
+  | 'zap'
+  | 'droplets'
+  | 'snowflake'
+  | 'shield'
+  | 'layers'
+  | 'wallet'
+  | 'briefcase'
+  | 'package'
+  | 'globe'
+  | 'shopping-bag';
+
+export interface CategoryShowcaseConfig {
+  productImage?: string;
+  originalProductImage?: string;
+  isTransparentCutout?: boolean;
+  iconUrl?: string;
+  iconKey?: CategoryIconKey;
+  accentColor?: string;
+  stageVariant?: CategoryStageVariant;
+  imageScale?: number;
+  imageOffsetX?: number;
+  imageOffsetY?: number;
+  overflowAmount?: number;
+  imageRotation?: number;
+  shortLabel?: string;
+  showInShowcase?: boolean;
+}
+
 export interface Category {
   id: string;
   name: string;
   slug: string;
   description: string;
   image: string;
+  showcase?: CategoryShowcaseConfig;
   parentId: string | null;
   displayOrder: number;
   active: boolean;

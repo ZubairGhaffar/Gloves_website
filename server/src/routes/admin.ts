@@ -27,11 +27,13 @@ import {
   loginSchema,
   messageStatusSchema,
   productSchema,
+  removeBackgroundSchema,
   setupAdminSchema,
   siteSettingsSchema,
   statusUpdateSchema,
   updateAdminUserSchema,
 } from '../validators/schemas';
+import { isBackgroundRemovalAvailable, removeSolidBackground } from '../services/backgroundRemoval';
 import { escapeCsvCell, slugify } from '../../../src/lib/utils';
 
 const router = Router();
@@ -255,6 +257,51 @@ router.get('/media', (_req, res) => {
   res.json({ items: getDb().media });
 });
 
+router.get('/bg-removal-status', async (_req, res) => {
+  const available = await isBackgroundRemovalAvailable();
+  res.json({
+    available,
+    engine: available ? 'ImageMagick floodfill' : 'none',
+  });
+});
+
+router.post('/remove-background', async (req: AuthenticatedRequest, res) => {
+  const parsed = removeBackgroundSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid background removal request.' });
+    return;
+  }
+  try {
+    const available = await isBackgroundRemovalAvailable();
+    if (!available) {
+      res.status(501).json({
+        error:
+          'Server-side background removal is not available. Upload a transparent PNG or WebP image instead.',
+      });
+      return;
+    }
+    const result = await removeSolidBackground(parsed.data);
+    updateDb((db) => {
+      db.media.unshift({
+        id: crypto.randomUUID(),
+        filename: result.filename,
+        originalName: `cutout-${result.filename}`,
+        url: result.url,
+        mimeType: result.mimeType,
+        size: result.size,
+        altText: 'Processed transparent product cutout',
+        uploadedBy: req.admin?.name || 'Admin',
+        createdAt: new Date().toISOString(),
+      });
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : 'Unable to process background removal.',
+    });
+  }
+});
+
 router.delete('/media/:id', requireRole(['super_admin', 'admin']), (req, res) => {
   const removed = updateDb((db) => {
     const idx = db.media.findIndex((m) => m.id === req.params.id);
@@ -309,6 +356,7 @@ router.post('/categories', (req, res) => {
       slug,
       description: parsed.data.description,
       image: parsed.data.image,
+      showcase: parsed.data.showcase,
       parentId: parsed.data.parentId || null,
       displayOrder: parsed.data.displayOrder,
       active: parsed.data.active,
@@ -343,6 +391,7 @@ router.put('/categories/:id', (req, res) => {
     }
     Object.assign(cat, parsed.data, {
       slug: nextSlug,
+      showcase: parsed.data.showcase ? { ...(cat.showcase || {}), ...parsed.data.showcase } : cat.showcase,
       parentId: parsed.data.parentId === undefined ? cat.parentId : parsed.data.parentId || null,
       updatedAt: new Date().toISOString(),
     });
