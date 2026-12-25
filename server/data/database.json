@@ -7,7 +7,7 @@
       "email": "zubairghaffar.1046@gmail.com",
       "active": true,
       "createdAt": "2026-12-25T09:39:55.358Z",
-      "lastLoginAt": "2026-12-25T10:30:04.352Z",
+      "lastLoginAt": "2026-12-25T12:36:00.031Z",
       "passwordHash": "$2b$12$/.dSRu0/spKgmCPM1J8aLeToDNceF89rvL3Jrg2v2g3vUoT9jM9VO"
     }
   ],
@@ -353,53 +353,23 @@
       "sku": "ZE-ASM-104",
       "name": "Lightweight Mechanics Fit Assembly Glove",
       "slug": "lightweight-mechanics-fit-assembly-glove",
-      "sizes": [
-        "S (7)",
-        "M (8)",
-        "L (9)",
-        "XL (10)"
-      ],
-      "colors": [
-        "Charcoal / Gold"
-      ],
-      "images": [
-        "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/images/cat_high_performance_gloves_1798190452649.jpg",
-        "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/images/hero_assembly_gloves_1798190449855.jpg"
-      ],
+      "sizes": [],
+      "colors": [],
+      "images": [],
       "status": "published",
-      "featured": false,
-      "features": [
-        "Pre-Curved Fit",
-        "Double-Stitched Seams",
-        "Breathable Back"
-      ],
+      "featured": true,
+      "features": [],
       "createdAt": "2026-12-25T09:29:37.647Z",
-      "materials": [
-        "Synthetic Leather",
-        "Four-Way Stretch Mesh"
-      ],
-      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "materials": [],
+      "updatedAt": "2026-12-25T12:43:37.512Z",
       "categoryId": "cat-assembly",
-      "industries": [
-        "Electronics Handling",
-        "Logistics",
-        "Maintenance"
-      ],
+      "industries": [],
       "description": "Sample catalog entry for precision tool handling and light component assembly. Features pre-curved fingers, double-stitched stress seams, and soft terry thumb wipe.",
       "datasheetUrl": "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/documents/zenth-product-datasheet-sample.pdf",
       "isSampleData": true,
       "subcategoryId": null,
       "certifications": [],
-      "specifications": [
-        {
-          "label": "Palm Construction",
-          "value": "Single-layer synthetic leather"
-        },
-        {
-          "label": "Cuff Style",
-          "value": "Elasticated slip-on"
-        }
-      ],
+      "specifications": [],
       "shortDescription": "Contoured synthetic palm assembly glove designed for repetitive fastening and tool control."
     },
     {
@@ -470,55 +440,23 @@
       "sku": "ZE-WLD-208",
       "name": "Grain Goatskin TIG Precision Welder",
       "slug": "grain-goatskin-tig-precision-welder",
-      "sizes": [
-        "S (7)",
-        "M (8)",
-        "L (9)",
-        "XL (10)",
-        "2XL (11)"
-      ],
-      "colors": [
-        "Pearl White / Natural",
-        "Gold / Brown"
-      ],
-      "images": [
-        "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/images/hero_custom_manufacturing_1798190451797.jpg",
-        "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/images/hero_welding_gloves_1798190449518.jpg"
-      ],
+      "sizes": [],
+      "colors": [],
+      "images": [],
       "status": "published",
-      "featured": false,
-      "features": [
-        "High Dexterity",
-        "Extended Cuff",
-        "Lightweight Control"
-      ],
+      "featured": true,
+      "features": [],
       "createdAt": "2026-12-25T09:29:37.647Z",
-      "materials": [
-        "Grain Goatskin",
-        "Split Cowhide Cuff"
-      ],
-      "updatedAt": "2026-12-25T09:29:37.647Z",
+      "materials": [],
+      "updatedAt": "2026-12-25T12:43:40.505Z",
       "categoryId": "cat-welding",
-      "industries": [
-        "Stainless Fabrication",
-        "Aerospace Tooling",
-        "HVAC"
-      ],
+      "industries": [],
       "description": "Sample catalog entry engineered for fine TIG welding operations where tactile control matters. Straight thumb orientation helps maintain rod grip.",
       "datasheetUrl": "https://tpcxfivhjnlimylbetyd.supabase.co/storage/v1/object/public/gloves%20bucket/documents/zenth-product-datasheet-sample.pdf",
       "isSampleData": true,
       "subcategoryId": null,
       "certifications": [],
-      "specifications": [
-        {
-          "label": "Lining",
-          "value": "Unlined for tactile feel"
-        },
-        {
-          "label": "Cuff Length",
-          "value": "4 to 6 inch split cuff options"
-        }
-      ],
+      "specifications": [],
       "shortDescription": "Unlined supple grain palm paired with split cowhide cuff for precise TIG filler control."
     },
     {

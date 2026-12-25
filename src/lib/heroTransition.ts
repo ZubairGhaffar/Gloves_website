@@ -215,6 +215,7 @@ export function buildGridCells(
   cols: number,
   rows: number,
   targetSlideIndex = 0,
+  isMobile = false,
 ): HeroGridCell[] {
   const safeSlides = normalizeHeroSlides(slides);
   const total = safeSlides.length;
@@ -244,7 +245,7 @@ export function buildGridCells(
         id: `grid-c${col}-r${row}`,
         col,
         row,
-        image: slide.desktopImage || slide.mobileImage || DEFAULT_HERO_SLIDES[0].desktopImage,
+        image: getSlideImageUrl(slide, isMobile),
         alt: slide.title,
         isCenter,
       });

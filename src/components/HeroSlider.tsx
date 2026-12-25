@@ -31,6 +31,7 @@ export function HeroSlider({
 }: HeroSliderProps) {
   const slides = useMemo(() => normalizeHeroSlides(rawSlides), [rawSlides]);
   const totalSlides = slides.length;
+  const safeAutoplayMs = Math.max(1000, autoplayMs || 3000);
 
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false,
@@ -50,6 +51,9 @@ export function HeroSlider({
   );
   const [isPaused, setIsPaused] = useState(false);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false,
+  );
   const [progressCycle, setProgressCycle] = useState(0);
   const [topOffset, setTopOffset] = useState(100);
 
@@ -74,19 +78,25 @@ export function HeroSlider({
   const pendingIndexRef = useRef<number>(0);
   const prevActiveRef = useRef<number>(0);
   const introStartedRef = useRef(false);
+  const introDoneRef = useRef(introDone);
+  const lastAnimatedTextRef = useRef<string | null>(null);
+  const remainingMsRef = useRef<number>(safeAutoplayMs);
+  const timerStartRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+
+  introDoneRef.current = introDone;
 
   const gridCols = isMobile ? 3 : 5;
   const gridRows = 3;
   const centerCol = Math.floor(gridCols / 2);
 
   const gridColumns = useMemo(() => {
-    const cells = buildGridCells(slides, gridCols, gridRows, 0);
+    const cells = buildGridCells(slides, gridCols, gridRows, 0, isMobile);
     return Array.from({ length: gridCols }, (_, col) =>
       cells.filter((cell) => cell.col === col),
     );
-  }, [slides, gridCols, gridRows]);
+  }, [slides, gridCols, gridRows, isMobile]);
 
   // Keep responsive viewport & reduced-motion state in sync.
   useEffect(() => {
@@ -145,19 +155,18 @@ export function HeroSlider({
     }
   }, [activeIndex, totalSlides]);
 
-  // Preload adjacent slide images so transitions stay instantaneous.
+  // Track tab visibility so autoplay & progress bar never drift out of sync in background tabs.
   useEffect(() => {
-    if (totalSlides <= 1) return;
-    const nextIdx = computeSlideIndex(activeIndex, 1, totalSlides);
-    const prevIdx = computeSlideIndex(activeIndex, -1, totalSlides);
-    [nextIdx, prevIdx].forEach((idx) => {
-      const url = getSlideImageUrl(slides[idx], isMobile);
-      if (url) {
-        const img = new Image();
-        img.src = url;
-      }
-    });
-  }, [activeIndex, slides, totalSlides, isMobile]);
+    const onVisibility = () => setIsTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  // Keep remaining duration aligned if autoplayMs prop changes from CMS.
+  useEffect(() => {
+    remainingMsRef.current = safeAutoplayMs;
+    timerStartRef.current = null;
+  }, [safeAutoplayMs]);
 
   // Subtle continuous ambient zoom on the active slide background.
   const startAmbientZoom = useCallback(
@@ -168,11 +177,11 @@ export function HeroSlider({
       if (!img) return;
       driftTweenRef.current = gsap.to(img, {
         scale: 1.055,
-        duration: Math.max(2.4, autoplayMs / 1000 + 0.8),
+        duration: Math.max(2.4, safeAutoplayMs / 1000 + 0.8),
         ease: 'none',
       });
     },
-    [reducedMotion, autoplayMs],
+    [reducedMotion, safeAutoplayMs],
   );
 
   // Staggered word/character text entrance animation.
@@ -194,7 +203,7 @@ export function HeroSlider({
       return;
     }
 
-    const fast = autoplayMs <= 3500;
+    const fast = safeAutoplayMs <= 3500;
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     if (label) {
       tl.fromTo(
@@ -236,12 +245,19 @@ export function HeroSlider({
     }
 
     textInTlRef.current = tl;
-  }, [reducedMotion, isMobile, autoplayMs]);
+  }, [reducedMotion, isMobile, safeAutoplayMs]);
+
+  const startAmbientZoomRef = useRef(startAmbientZoom);
+  startAmbientZoomRef.current = startAmbientZoom;
+  const animateTextInRef = useRef(animateTextIn);
+  animateTextInRef.current = animateTextIn;
 
   // Initial Grid-to-Slider intro GSAP timeline.
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+
+    const firstTextKey = `0-${slides[0]?.id || '0'}`;
 
     // Ensure slide 0 starts cleanly visible underneath the intro.
     slideLayerRefs.current.forEach((layer, idx) => {
@@ -258,15 +274,23 @@ export function HeroSlider({
 
     if (reducedMotion || introDone) {
       setIntroDone(true);
+      introDoneRef.current = true;
       if (chromeRef.current) {
         gsap.set(chromeRef.current, { autoAlpha: 1, y: 0 });
       }
-      animateTextIn();
+      if (lastAnimatedTextRef.current !== firstTextKey) {
+        lastAnimatedTextRef.current = firstTextKey;
+        animateTextInRef.current();
+      }
       return;
     }
 
     if (introStartedRef.current) return;
     introStartedRef.current = true;
+
+    let cancelled = false;
+    let startFallbackTimer: number | null = null;
+    const firstImg = slideImgRefs.current[0];
 
     const ctx = gsap.context(() => {
       const gridWrap = gridWrapRef.current;
@@ -282,6 +306,7 @@ export function HeroSlider({
 
       if (!gridWrap || !expander || !targetTile || !expanderImg) {
         setIntroDone(true);
+        introDoneRef.current = true;
         return;
       }
 
@@ -311,9 +336,11 @@ export function HeroSlider({
       const durScale = isMobile ? 0.68 : 0.86;
 
       const tl = gsap.timeline({
+        paused: true,
         onComplete: () => {
+          introDoneRef.current = true;
           setIntroDone(true);
-          startAmbientZoom(0);
+          startAmbientZoomRef.current(0);
         },
       });
 
@@ -439,7 +466,11 @@ export function HeroSlider({
 
       tl.add(() => {
         if (textLayer) gsap.set(textLayer, { autoAlpha: 1 });
-        animateTextIn();
+        // Mark slide 0 text as animated so flipping introDone=true does NOT replay it.
+        if (lastAnimatedTextRef.current !== firstTextKey) {
+          lastAnimatedTextRef.current = firstTextKey;
+          animateTextInRef.current();
+        }
       }, expandStart + 0.9 * durScale);
 
       if (chrome) {
@@ -456,9 +487,34 @@ export function HeroSlider({
       }
 
       introTlRef.current = tl;
+
+      let started = false;
+      const startIntro = () => {
+        if (cancelled || started) return;
+        started = true;
+        if (startFallbackTimer !== null) {
+          window.clearTimeout(startFallbackTimer);
+          startFallbackTimer = null;
+        }
+        tl.play(0);
+      };
+
+      // Wait briefly for slide 0 image so it never pops in/reloads mid-expansion.
+      if (!firstImg || (firstImg.complete && firstImg.naturalWidth > 0)) {
+        startIntro();
+      } else {
+        const onReady = () => startIntro();
+        firstImg.addEventListener('load', onReady, { once: true });
+        firstImg.addEventListener('error', onReady, { once: true });
+        startFallbackTimer = window.setTimeout(startIntro, 800);
+      }
     }, stage);
 
     return () => {
+      cancelled = true;
+      if (startFallbackTimer !== null) {
+        window.clearTimeout(startFallbackTimer);
+      }
       introTlRef.current?.kill();
       ctx.revert();
     };
@@ -477,22 +533,22 @@ export function HeroSlider({
     };
   }, []);
 
-  // Animate new text content in whenever textIndex updates after intro completes.
-  const firstTextMountRef = useRef(true);
+  // Animate new text content in only when textIndex actually advances to a slide
+  // that hasn't already been animated (prevents double animation when intro completes).
   useEffect(() => {
-    if (firstTextMountRef.current) {
-      firstTextMountRef.current = false;
-      return;
-    }
     if (!introDone) return;
-    animateTextIn();
-  }, [textIndex, introDone, animateTextIn]);
+    const textKey = `${textIndex}-${slides[textIndex]?.id || textIndex}`;
+    if (lastAnimatedTextRef.current === textKey) return;
+    lastAnimatedTextRef.current = textKey;
+    animateTextInRef.current();
+  }, [textIndex, introDone, slides]);
 
   // Smooth slide transition handler (background crossfade/zoom + text out/in).
   const goToSlide = useCallback(
     (targetIdx: number) => {
+      if (totalSlides <= 0) return;
       const next = computeSlideIndex(targetIdx, 0, totalSlides);
-      if (!introDone) {
+      if (!introDoneRef.current) {
         introTlRef.current?.progress(1);
       }
 
@@ -503,6 +559,10 @@ export function HeroSlider({
       const prev = prevActiveRef.current;
       pendingIndexRef.current = next;
       prevActiveRef.current = next;
+
+      // Reset autoplay timer cleanly so the outgoing effect cleanup won't subtract old elapsed time.
+      timerStartRef.current = null;
+      remainingMsRef.current = safeAutoplayMs;
 
       setActiveIndex(next);
       setProgressCycle((c) => c + 1);
@@ -533,11 +593,11 @@ export function HeroSlider({
       const tl = gsap.timeline({
         onComplete: () => {
           if (prevLayer && prev !== next) gsap.set(prevLayer, { autoAlpha: 0, zIndex: 0 });
-          startAmbientZoom(next);
+          startAmbientZoomRef.current(next);
         },
       });
 
-      const fadeDur = Math.min(0.85, Math.max(0.45, (autoplayMs / 1000) * 0.34));
+      const fadeDur = Math.min(0.85, Math.max(0.45, (safeAutoplayMs / 1000) * 0.34));
       const zoomDur = Math.min(1.15, Math.max(0.65, fadeDur + 0.2));
 
       if (prevLayer && prev !== next) {
@@ -574,7 +634,7 @@ export function HeroSlider({
         textOutTweenRef.current = gsap.to(outTargets, {
           yPercent: -90,
           opacity: 0,
-          duration: Math.min(0.28, autoplayMs <= 2500 ? 0.18 : 0.28),
+          duration: Math.min(0.28, safeAutoplayMs <= 2500 ? 0.18 : 0.28),
           stagger: { amount: 0.05, from: 'start' },
           ease: 'power2.in',
           onComplete: () => {
@@ -587,27 +647,49 @@ export function HeroSlider({
         setTextIndex(next);
       }
     },
-    [totalSlides, introDone, reducedMotion, startAmbientZoom, autoplayMs],
+    [totalSlides, reducedMotion, safeAutoplayMs],
   );
 
   const handlePrev = useCallback(() => {
-    goToSlide(computeSlideIndex(activeIndex, -1, totalSlides));
-  }, [activeIndex, totalSlides, goToSlide]);
+    goToSlide(computeSlideIndex(prevActiveRef.current, -1, totalSlides));
+  }, [totalSlides, goToSlide]);
 
   const handleNext = useCallback(() => {
-    goToSlide(computeSlideIndex(activeIndex, 1, totalSlides));
-  }, [activeIndex, totalSlides, goToSlide]);
+    goToSlide(computeSlideIndex(prevActiveRef.current, 1, totalSlides));
+  }, [totalSlides, goToSlide]);
 
-  const effectivelyPaused = isPaused || isHoverPaused || reducedMotion || !introDone || totalSlides <= 1;
+  const effectivelyPaused =
+    isPaused || isHoverPaused || isTabHidden || reducedMotion || !introDone || totalSlides <= 1;
 
-  // Autoplay timer (respects hover, focus, manual pause, reduced motion, and intro state).
+  // Drift-free autoplay timer synced with the CSS progress bar.
   useEffect(() => {
-    if (effectivelyPaused) return;
+    if (effectivelyPaused) {
+      if (timerStartRef.current !== null) {
+        const elapsed = performance.now() - timerStartRef.current;
+        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
+        timerStartRef.current = null;
+      }
+      return;
+    }
+
+    const delay = Math.max(120, remainingMsRef.current || safeAutoplayMs);
+    timerStartRef.current = performance.now();
+
     const timer = window.setTimeout(() => {
-      goToSlide(computeSlideIndex(activeIndex, 1, totalSlides));
-    }, autoplayMs);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, autoplayMs, effectivelyPaused, goToSlide, totalSlides, progressCycle]);
+      timerStartRef.current = null;
+      remainingMsRef.current = safeAutoplayMs;
+      goToSlide(computeSlideIndex(prevActiveRef.current, 1, totalSlides));
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (timerStartRef.current !== null) {
+        const elapsed = performance.now() - timerStartRef.current;
+        remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
+        timerStartRef.current = null;
+      }
+    };
+  }, [activeIndex, safeAutoplayMs, effectivelyPaused, goToSlide, totalSlides, progressCycle]);
 
   // Keyboard navigation when focused inside the hero section.
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -666,10 +748,6 @@ export function HeroSlider({
       data-active-slide={activeIndex}
       style={{ height: `calc(100svh - ${topOffset}px)` }}
       className="relative w-full min-h-[540px] max-h-[1040px] bg-[#101820] overflow-hidden select-none"
-      onMouseEnter={() => pauseOnHover && setIsHoverPaused(true)}
-      onMouseLeave={() => pauseOnHover && setIsHoverPaused(false)}
-      onFocusCapture={() => pauseOnHover && setIsHoverPaused(true)}
-      onBlurCapture={() => pauseOnHover && setIsHoverPaused(false)}
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -694,8 +772,9 @@ export function HeroSlider({
                 }}
                 src={imgUrl}
                 alt={slide.title}
-                loading={idx <= 1 ? 'eager' : 'lazy'}
-                decoding="async"
+                loading="eager"
+                decoding={idx === 0 ? 'sync' : 'async'}
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
                 className="w-full h-full object-cover will-change-transform"
               />
               {/* Measured contrast scrim */}
@@ -785,6 +864,8 @@ export function HeroSlider({
         ref={chromeRef}
         style={{ opacity: reducedMotion || introDone ? 1 : 0 }}
         className="absolute bottom-0 left-0 right-0 z-20 will-change-transform"
+        onMouseEnter={() => pauseOnHover && setIsHoverPaused(true)}
+        onMouseLeave={() => pauseOnHover && setIsHoverPaused(false)}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-4 sm:pb-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-5 border-t border-white/15 pt-3.5 sm:pt-4">
@@ -837,10 +918,10 @@ export function HeroSlider({
                       {/* Active slide linear progress indicator */}
                       {isActive && !reducedMotion && totalSlides > 1 && (
                         <span
-                          key={`${activeIndex}-${progressCycle}`}
+                          key={`${activeIndex}-${progressCycle}-${safeAutoplayMs}`}
                           className="hero-thumb-progress absolute bottom-0 left-0 right-0 h-[2px] bg-[#F5B820] origin-left"
                           style={{
-                            animationDuration: `${autoplayMs}ms`,
+                            animationDuration: `${safeAutoplayMs}ms`,
                             animationPlayState: effectivelyPaused ? 'paused' : 'running',
                           }}
                           aria-hidden="true"
@@ -964,7 +1045,8 @@ export function HeroSlider({
               src={getSlideImageUrl(slides[0], isMobile)}
               alt=""
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              fetchPriority="high"
               className="w-full h-full object-cover will-change-transform"
             />
             <div
