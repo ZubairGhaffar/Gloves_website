@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #101820;
+  --color-charcoal-light: #1a2633;
+  --color-gold: #f5b820;
+  --color-gold-hover: #dca212;
+  --color-industrial-blue: #174d82;
+  --color-surface: #f4f5f7;
+  --font-display: "Barlow Condensed", "Oswald", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #101820;
+    background-color: #f4f5f7;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle industrial micro-grid texture for dark hero/CTA bands */
+.industrial-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Subtle diagonal steel weave pattern */
+.industrial-surface-light {
+  background-image:
+    linear-gradient(to right, rgba(16, 24, 32, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 24, 32, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Ken Burns hero motion obeying prefers-reduced-motion */
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+.hero-ken-burns {
+  animation: kenBurnsZoom 8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ken-burns {
+    animation: none;
+    transform: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide scrollbars nicely for horizontal category strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Focus accessibility ring */
+:focus-visible {
+  outline: 2px solid #f5b820;
+  outline-offset: 2px;
+}
