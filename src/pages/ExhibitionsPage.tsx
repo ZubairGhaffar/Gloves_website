@@ -75,7 +75,7 @@ export function ExhibitionsPage() {
     <>
       <DynamicSEO
         title="Exhibitions & Trade Fairs"
-        description="Track upcoming and past international safety trade shows attended by Zenth Enterprises."
+        description="Track upcoming and past international safety trade shows attended by WGM Safety Supplies."
       />
       <section className="bg-[#101820] text-white industrial-grid py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">

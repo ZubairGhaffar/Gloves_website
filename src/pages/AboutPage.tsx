@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Factory, ShieldCheck, Globe2, Award } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import type { SiteSettings } from '../lib/types';
+import type { HeroSlide, SiteSettings } from '../lib/types';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { SafeImage } from '../components/SafeImage';
 import { DynamicSEO } from '../components/DynamicSEO';
@@ -13,6 +13,15 @@ export function AboutPage() {
     queryFn: () => apiRequest<SiteSettings>('/api/settings'),
   });
 
+  const { data: slideData } = useQuery({
+    queryKey: ['public-slides'],
+    queryFn: () => apiRequest<{ items: HeroSlide[] }>('/api/slides'),
+  });
+
+  const slides = slideData?.items || [];
+  const slideImg = (id: string, fallbackIdx: number) =>
+    slides.find((s) => s.id === id)?.desktopImage || slides[fallbackIdx]?.desktopImage;
+
   const memberships = settings?.memberships || [
     { name: 'Sialkot Chamber of Commerce & Industry (SCCI)', description: 'Registered industrial manufacturing and export member.' },
     { name: 'Pakistan Gloves Manufacturers & Exporters Association (PGMEA)', description: 'Industry trade body representation for glove exporters.' },
@@ -22,7 +31,7 @@ export function AboutPage() {
     <>
       <DynamicSEO
         title="About Us & Manufacturing Facility"
-        description="Learn about Zenth Enterprises, a Sialkot-based manufacturer and international exporter of industrial safety gloves and PPE."
+        description="Learn about WGM Safety Supplies, a Sialkot-based manufacturer and international exporter of industrial safety gloves and PPE."
       />
 
       <section className="bg-[#101820] text-white industrial-grid py-14 sm:py-20">
@@ -38,13 +47,13 @@ export function AboutPage() {
               </h1>
               <p className="mt-5 text-base text-white/75 leading-relaxed max-w-2xl">
                 {settings?.intro ||
-                  'Zenth Enterprises manufactures industrial safety gloves, leather workwear, and custom PPE lines for wholesale distributors and industrial importers worldwide.'}
+                  'WGM Safety Supplies manufactures industrial safety gloves, leather workwear, and custom PPE lines for wholesale distributors and industrial importers worldwide.'}
               </p>
             </div>
             <div className="lg:col-span-5 aspect-[4/3] overflow-hidden border border-white/10">
               <SafeImage
-                src="/src/assets/images/hero_custom_manufacturing_1798190451797.jpg"
-                alt="Zenth Enterprises stitching and grading line"
+                src={slideImg('slide-6', 5)}
+                alt="WGM Safety Supplies stitching and grading line"
               />
             </div>
           </div>
@@ -130,13 +139,13 @@ export function AboutPage() {
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="aspect-[16/10] overflow-hidden bg-[#101820]">
-              <SafeImage src="/src/assets/images/hero_assembly_gloves_1798190449855.jpg" alt="Precision assembly glove craft" />
+              <SafeImage src={slideImg('slide-1', 0)} alt="Precision assembly glove craft" />
             </div>
             <div className="aspect-[16/10] overflow-hidden bg-[#101820]">
-              <SafeImage src="/src/assets/images/hero_welding_gloves_1798190449518.jpg" alt="Heavy welding glove fabrication" />
+              <SafeImage src={slideImg('slide-2', 1)} alt="Heavy welding glove fabrication" />
             </div>
             <div className="aspect-[16/10] overflow-hidden bg-[#101820]">
-              <SafeImage src="/src/assets/images/hero_oil_gas_gloves_1798190450717.jpg" alt="Oil and gas impact protection" />
+              <SafeImage src={slideImg('slide-4', 3)} alt="Oil and gas impact protection" />
             </div>
           </div>
 

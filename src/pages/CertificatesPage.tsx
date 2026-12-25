@@ -22,7 +22,7 @@ export function CertificatesPage() {
     <>
       <DynamicSEO
         title="Certificates & Quality Standards"
-        description="Preview and download Zenth Enterprises trade memberships, quality manuals, and client-verified safety documentation."
+        description="Preview and download WGM Safety Supplies trade memberships, quality manuals, and client-verified safety documentation."
       />
       <section className="bg-[#101820] text-white industrial-grid py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">

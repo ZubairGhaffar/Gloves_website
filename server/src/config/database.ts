@@ -13,10 +13,16 @@ import type {
   NewsletterSubscriber,
   OutboxEmail,
   Product,
-  QuoteRequest,
   SiteSettings,
 } from '../../../src/lib/types';
 import { DEFAULT_SHOWCASE_BY_SLUG } from '../../../src/lib/categoryShowcase';
+import {
+  ensureSupabaseSchema,
+  isSupabasePgConfigured,
+  isSupabasePopulated,
+  loadDatabaseFromSupabase,
+  saveDatabaseToSupabase,
+} from './supabaseDb';
 
 export interface StoredAdminUser extends AdminUser {
   passwordHash: string;
@@ -27,7 +33,6 @@ export interface DatabaseSchema {
   categories: Category[];
   products: Product[];
   heroSlides: HeroSlide[];
-  quotes: QuoteRequest[];
   customInquiries: CustomManufacturingRequest[];
   messages: ContactMessage[];
   exhibitions: Exhibition[];
@@ -52,32 +57,125 @@ function ensureDirectories() {
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
+function enrichShowcaseDefaults(db: DatabaseSchema): boolean {
+  let mutated = false;
+  db.categories.forEach((cat) => {
+    if (!cat.showcase && DEFAULT_SHOWCASE_BY_SLUG[cat.slug]) {
+      cat.showcase = { ...DEFAULT_SHOWCASE_BY_SLUG[cat.slug] };
+      mutated = true;
+    }
+  });
+  return mutated;
+}
+
+function readLocalJsonDb(): DatabaseSchema | null {
+  if (!fs.existsSync(DB_PATH)) return null;
+  try {
+    const raw = fs.readFileSync(DB_PATH, 'utf8');
+    const parsed = JSON.parse(raw) as DatabaseSchema;
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.categories)) {
+      return parsed;
+    }
+  } catch {
+    // Ignore corrupt local file so caller can fall back safely
+  }
+  return null;
+}
+
+function writeLocalJsonDb(target: DatabaseSchema): void {
+  ensureDirectories();
+  const tmpPath = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(target, null, 2), 'utf8');
+  fs.renameSync(tmpPath, DB_PATH);
+}
+
 let cachedDb: DatabaseSchema | null = null;
+let supabaseActive = false;
+let syncChain: Promise<void> = Promise.resolve();
+let lastSyncError: string | null = null;
+
+export function getDbMode(): 'supabase-postgres' | 'local-json' {
+  return supabaseActive ? 'supabase-postgres' : 'local-json';
+}
+
+export function getLastSyncError(): string | null {
+  return lastSyncError;
+}
+
+function queueSupabaseSync(snapshot: DatabaseSchema): void {
+  if (!supabaseActive) return;
+  syncChain = syncChain
+    .then(async () => {
+      await saveDatabaseToSupabase(snapshot);
+      lastSyncError = null;
+    })
+    .catch((err) => {
+      lastSyncError = err instanceof Error ? err.message : String(err);
+      console.error('[supabase-sync] failed to persist changes:', lastSyncError);
+    });
+}
+
+export async function flushDbSync(): Promise<void> {
+  await syncChain;
+}
+
+/**
+ * Initializes the database at server startup.
+ * - When Supabase PostgreSQL env vars are configured, ensures normalized tables
+ *   exist, migrates existing local data on first run, and hydrates from Supabase
+ *   as the source of truth thereafter.
+ * - Falls back cleanly to local atomic JSON storage if Supabase env vars are absent.
+ */
+export async function initDatabase(initialFactory: () => DatabaseSchema): Promise<DatabaseSchema> {
+  ensureDirectories();
+
+  if (isSupabasePgConfigured()) {
+    try {
+      await ensureSupabaseSchema();
+      const populated = await isSupabasePopulated();
+      if (populated) {
+        const remote = await loadDatabaseFromSupabase();
+        const enriched = enrichShowcaseDefaults(remote);
+        cachedDb = remote;
+        supabaseActive = true;
+        writeLocalJsonDb(remote);
+        if (enriched) {
+          await saveDatabaseToSupabase(remote);
+        }
+        console.log('[database] Connected to Supabase PostgreSQL (hydrated from online tables).');
+        return cachedDb;
+      }
+
+      // First-time migration: prefer existing local JSON database (preserving admin/edits)
+      const seed = readLocalJsonDb() ?? initialFactory();
+      enrichShowcaseDefaults(seed);
+      await saveDatabaseToSupabase(seed);
+      cachedDb = seed;
+      supabaseActive = true;
+      writeLocalJsonDb(seed);
+      console.log('[database] Connected to Supabase PostgreSQL (initial data migrated).');
+      return cachedDb;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('[database] Supabase PostgreSQL init failed, falling back to local JSON:', msg);
+      supabaseActive = false;
+      lastSyncError = msg;
+    }
+  }
+
+  return getDb(initialFactory);
+}
 
 export function getDb(initialFactory?: () => DatabaseSchema): DatabaseSchema {
   ensureDirectories();
   if (cachedDb) return cachedDb;
 
-  if (fs.existsSync(DB_PATH)) {
-    try {
-      const raw = fs.readFileSync(DB_PATH, 'utf8');
-      const parsed = JSON.parse(raw) as DatabaseSchema;
-      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.categories)) {
-        // Idempotent enrichment: attach default layered showcase config only where missing.
-        let mutated = false;
-        parsed.categories.forEach((cat) => {
-          if (!cat.showcase && DEFAULT_SHOWCASE_BY_SLUG[cat.slug]) {
-            cat.showcase = { ...DEFAULT_SHOWCASE_BY_SLUG[cat.slug] };
-            mutated = true;
-          }
-        });
-        cachedDb = parsed;
-        if (mutated) persistDb(cachedDb);
-        return cachedDb;
-      }
-    } catch {
-      // Corrupt or incomplete file falls through to re-seed cleanly
-    }
+  const parsed = readLocalJsonDb();
+  if (parsed) {
+    const mutated = enrichShowcaseDefaults(parsed);
+    cachedDb = parsed;
+    if (mutated) writeLocalJsonDb(cachedDb);
+    return cachedDb;
   }
 
   if (!initialFactory) {
@@ -85,7 +183,7 @@ export function getDb(initialFactory?: () => DatabaseSchema): DatabaseSchema {
   }
 
   cachedDb = initialFactory();
-  persistDb(cachedDb);
+  writeLocalJsonDb(cachedDb);
   return cachedDb;
 }
 
@@ -93,9 +191,11 @@ export function persistDb(db?: DatabaseSchema): void {
   ensureDirectories();
   const target = db ?? cachedDb;
   if (!target) return;
-  const tmpPath = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(target, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
+  writeLocalJsonDb(target);
+  if (supabaseActive) {
+    const snapshot = structuredClone(target);
+    queueSupabaseSync(snapshot);
+  }
 }
 
 export function updateDb<T>(mutator: (db: DatabaseSchema) => T): T {

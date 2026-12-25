@@ -97,7 +97,7 @@ export function QuotePage() {
           <p className="text-xs font-mono uppercase tracking-widest text-slate-500">Reference Number</p>
           <h1 className="font-display text-5xl font-bold text-[#101820] mt-1 tabular-nums">{successRef}</h1>
           <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Your B2B quotation request has been saved and routed to the Zenth Enterprises export sales desk. A confirmation record has been logged for your email address.
+            Your B2B quotation request has been saved and routed to the WGM Safety Supplies export sales desk. A confirmation record has been logged for your email address.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/products" className="px-6 py-3 bg-[#101820] text-white text-sm font-semibold hover:bg-[#174D82]">
@@ -290,7 +290,7 @@ export function QuotePage() {
                   <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
                     <input type="checkbox" {...register('privacyConsent')} className="mt-0.5 accent-[#101820]" />
                     <span>
-                      I consent to Zenth Enterprises storing and reviewing this inquiry strictly to prepare our wholesale quotation per the{' '}
+                      I consent to WGM Safety Supplies storing and reviewing this inquiry strictly to prepare our wholesale quotation per the{' '}
                       <Link to="/privacy" className="text-[#174D82] underline">Privacy Policy</Link>.
                     </span>
                   </label>

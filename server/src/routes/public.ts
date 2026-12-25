@@ -1,26 +1,73 @@
 import crypto from 'crypto';
+import fs from 'fs';
 import { Router } from 'express';
 import { getDb, updateDb } from '../config/database';
 import {
   contactMessageSchema,
   customInquirySchema,
   newsletterSchema,
-  quoteRequestSchema,
 } from '../validators/schemas';
 import { publicFormRateLimiter } from '../middleware/auth';
 import { uploadAttachment } from '../middleware/upload';
 import { sendNotificationEmail } from '../services/mailer';
+import {
+  getSupabaseStorageBucket,
+  isSupabaseStorageUploadConfigured,
+  uploadBufferToSupabaseStorage,
+} from '../services/supabaseStorage';
 import { classifyExhibition, generateReferenceNumber, isSlideScheduleActive } from '../../../src/lib/utils';
 
 const router = Router();
 
-// Public attachment upload (PDF/JPG/PNG/WebP up to 10MB) for quote & custom manufacturing forms
-router.post('/upload-attachment', publicFormRateLimiter, uploadAttachment.single('file'), (req, res) => {
+// Public attachment upload (PDF/JPG/PNG/WebP up to 10MB) for custom manufacturing forms
+router.post('/upload-attachment', publicFormRateLimiter, uploadAttachment.single('file'), async (req, res) => {
   if (!req.file) {
     res.status(400).json({ error: 'No file provided.' });
     return;
   }
-  const url = `/uploads/${req.file.filename}`;
+  let url = `/uploads/${req.file.filename}`;
+  let bucket: string | undefined;
+  let storagePath: string | undefined;
+  if (isSupabaseStorageUploadConfigured()) {
+    try {
+      storagePath = `attachments/${req.file.filename}`;
+      bucket = getSupabaseStorageBucket();
+      const cloudUrl = await uploadBufferToSupabaseStorage({
+        objectPath: storagePath,
+        buffer: fs.readFileSync(req.file.path),
+        contentType: req.file.mimetype,
+      });
+      if (cloudUrl) {
+        url = cloudUrl;
+        if (fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+      }
+    } catch (err) {
+      if (fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch { /* ignore */ }
+      }
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Failed to upload attachment to storage bucket.',
+      });
+      return;
+    }
+  }
+  updateDb((db) => {
+    db.media.unshift({
+      id: crypto.randomUUID(),
+      filename: req.file!.filename,
+      originalName: req.file!.originalname,
+      url,
+      mimeType: req.file!.mimetype,
+      size: req.file!.size,
+      altText: `Inquiry attachment: ${req.file!.originalname}`,
+      bucket,
+      storagePath,
+      uploadedBy: 'Public Inquiry Form',
+      createdAt: new Date().toISOString(),
+    });
+  });
   res.status(201).json({
     url,
     originalName: req.file.originalname,
@@ -247,64 +294,6 @@ router.get('/catalogs', (_req, res) => {
   res.json({ items });
 });
 
-// Submit B2B Quotation Request
-router.post('/quotes', publicFormRateLimiter, async (req, res) => {
-  const parsed = quoteRequestSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid quotation request.', issues: parsed.error.issues });
-    return;
-  }
-
-  const now = new Date().toISOString();
-  const created = updateDb((db) => {
-    db.counters.quote = (db.counters.quote || 0) + 1;
-    const referenceNumber = generateReferenceNumber('ZE-Q', db.counters.quote);
-    const record = {
-      id: crypto.randomUUID(),
-      referenceNumber,
-      items: parsed.data.items,
-      fullName: parsed.data.fullName,
-      companyName: parsed.data.companyName,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      country: parsed.data.country,
-      estimatedOrderQuantity: parsed.data.estimatedOrderQuantity,
-      deliveryDestination: parsed.data.deliveryDestination || '',
-      additionalRequirements: parsed.data.additionalRequirements || '',
-      attachmentUrl: parsed.data.attachmentUrl || '',
-      attachmentName: parsed.data.attachmentName || '',
-      privacyConsent: true,
-      status: 'New' as const,
-      adminNotes: '',
-      createdAt: now,
-      updatedAt: now,
-    };
-    db.quotes.unshift(record);
-    return record;
-  });
-
-  const db = getDb();
-  const salesTo = process.env.SALES_NOTIFICATION_EMAIL?.trim() || db.settings.salesEmail;
-  await Promise.all([
-    sendNotificationEmail({
-      to: salesTo,
-      subject: `New Quotation Request ${created.referenceNumber} — ${created.companyName}`,
-      text: `Quotation ${created.referenceNumber} submitted by ${created.fullName} (${created.companyName}, ${created.country}) with ${created.items.length} line item(s). Est. Qty: ${created.estimatedOrderQuantity}. Email: ${created.email}.`,
-    }),
-    sendNotificationEmail({
-      to: created.email,
-      subject: `Zenth Enterprises Quotation Confirmation — ${created.referenceNumber}`,
-      text: `Thank you ${created.fullName}. Your quotation request (${created.referenceNumber}) has been received by our export desk. Our team will review your ${created.items.length} selected product(s) and reply shortly.`,
-    }),
-  ]);
-
-  res.status(201).json({
-    referenceNumber: created.referenceNumber,
-    id: created.id,
-    createdAt: created.createdAt,
-  });
-});
-
 // Submit Custom Glove Manufacturing Inquiry
 router.post('/custom-inquiries', publicFormRateLimiter, async (req, res) => {
   const parsed = customInquirySchema.safeParse(req.body);
@@ -419,7 +408,7 @@ router.post('/newsletter', publicFormRateLimiter, (req, res) => {
   });
 
   if (result.duplicate) {
-    res.status(409).json({ error: 'This email address is already subscribed to Zenth updates.' });
+    res.status(409).json({ error: 'This email address is already subscribed to WGM Safety Supplies updates.' });
     return;
   }
   res.status(201).json({ subscribed: true, email });

@@ -64,7 +64,7 @@ export function ensureSeededPdfs() {
     'SCCI Trade Body Membership Summary',
     'Sialkot Chamber of Commerce & Industry (Reference Record)',
     [
-      'Organization: Zenth Enterprises, Sialkot, Punjab, Pakistan',
+      'Organization: WGM Safety Supplies, Sialkot, Punjab, Pakistan',
       'Registry Body: Sialkot Chamber of Commerce & Industry (SCCI)',
       'Address: 13 KM, Wazirabad Road, Near Sialkot-Lahore Motorway Interchange',
       'Business Scope: Manufacturing & international export of industrial safety gloves & PPE',
@@ -79,7 +79,7 @@ export function ensureSeededPdfs() {
     'PGMEA Association Membership Summary',
     'Pakistan Gloves Manufacturers & Exporters Association (Reference Record)',
     [
-      'Organization: Zenth Enterprises, Sialkot, Punjab, Pakistan',
+      'Organization: WGM Safety Supplies, Sialkot, Punjab, Pakistan',
       'Association: Pakistan Gloves Manufacturers & Exporters Association (PGMEA)',
       'Category: Industrial Safety Gloves & Working Gloves Exporter',
       '',
@@ -618,8 +618,8 @@ export function createSeedDatabase(): DatabaseSchema {
       categorySlug: 'assembly-gloves',
       primaryCtaLabel: 'Explore Assembly Gloves',
       primaryCtaHref: '/products?category=assembly-gloves',
-      secondaryCtaLabel: 'Request a Quote',
-      secondaryCtaHref: '/quote',
+      secondaryCtaLabel: '',
+      secondaryCtaHref: '',
       textAlignment: 'left' as const,
       overlayOpacity: 0.65,
       displayOrder: 1,
@@ -698,8 +698,8 @@ export function createSeedDatabase(): DatabaseSchema {
       categorySlug: 'high-impact-cut-resistant-gloves',
       primaryCtaLabel: 'View Impact Series',
       primaryCtaHref: '/products?category=high-impact-cut-resistant-gloves',
-      secondaryCtaLabel: 'Request a Quote',
-      secondaryCtaHref: '/quote',
+      secondaryCtaLabel: '',
+      secondaryCtaHref: '',
       textAlignment: 'left' as const,
       overlayOpacity: 0.6,
       displayOrder: 5,
@@ -825,7 +825,7 @@ export function createSeedDatabase(): DatabaseSchema {
     {
       id: 'cert-3',
       name: 'Internal Quality Control Overview (Sample Template)',
-      issuingOrganization: 'Zenth Enterprises QA Department',
+      issuingOrganization: 'WGM Safety Supplies QA Department',
       scope: 'Incoming leather grading, cutting tolerance, stitching & pre-shipment inspection',
       issueDate: '',
       expiryDate: '',
@@ -843,7 +843,7 @@ export function createSeedDatabase(): DatabaseSchema {
   const catalogs = [
     {
       id: 'catlog-1',
-      title: 'Zenth Enterprises Industrial Safety Gloves Catalog',
+      title: 'WGM Safety Supplies Industrial Safety Gloves Catalog',
       edition: '2026 Export Edition (Sample PDF)',
       year: 2026,
       description:
@@ -858,7 +858,7 @@ export function createSeedDatabase(): DatabaseSchema {
     },
     {
       id: 'catlog-2',
-      title: 'Zenth Enterprises Workwear & Glove Archive',
+      title: 'WGM Safety Supplies Workwear & Glove Archive',
       edition: '2025 Archive Edition (Sample PDF)',
       year: 2025,
       description: 'Previous edition catalog kept accessible for returning distributors referencing legacy article families.',
@@ -946,7 +946,6 @@ export function createSeedDatabase(): DatabaseSchema {
     categories,
     products,
     heroSlides,
-    quotes: [],
     customInquiries: [],
     messages: [],
     exhibitions,
@@ -957,10 +956,10 @@ export function createSeedDatabase(): DatabaseSchema {
     outbox: [],
     settings: {
       id: 'site-settings',
-      companyName: 'Zenth Enterprises',
+      companyName: 'WGM Safety Supplies',
       tagline: 'Industrial Safety Gloves & Personal Protective Equipment',
       intro:
-        'Zenth Enterprises is a Sialkot-based manufacturer and international exporter of industrial safety gloves, leather work gloves, and personal protective equipment built for global wholesale distributors and industrial buyers.',
+        'WGM Safety Supplies is a Sialkot-based manufacturer and international exporter of industrial safety gloves, leather work gloves, and personal protective equipment built for global wholesale distributors and industrial buyers.',
       address: '13 KM, Wazirabad Road, Near Sialkot-Lahore Motorway Interchange, Zenth Street, Mundair Khurd',
       city: 'Sialkot, Punjab',
       country: 'Pakistan',
@@ -977,7 +976,7 @@ export function createSeedDatabase(): DatabaseSchema {
         youtube: '',
       },
       sliderSettings: {
-        autoplayMs: 6000,
+        autoplayMs: 3000,
         showIndicators: true,
         pauseOnHover: true,
       },
@@ -999,13 +998,13 @@ export function createSeedDatabase(): DatabaseSchema {
         },
       ],
       announcement: {
-        enabled: true,
+        enabled: false,
         text: 'Planning bulk OEM safety glove procurement for 2027? Request our latest export catalog or book an exhibition meeting.',
         href: '/exhibitions',
         linkLabel: 'View Exhibitions',
       },
       seo: {
-        defaultTitle: 'Zenth Enterprises – Industrial Safety Gloves & PPE Exporter',
+        defaultTitle: 'WGM Safety Supplies – Industrial Safety Gloves & PPE Exporter',
         defaultDescription:
           'Manufacturer and exporter of assembly, welding, driving, Canadian, gardening, high-performance, oil & gas, winter, impact, and cotton gloves.',
       },

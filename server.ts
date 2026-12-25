@@ -6,18 +6,19 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { createServer as createViteServer } from 'vite';
-import { getDb, UPLOADS_DIR } from './server/src/config/database';
+import { getDb, getDbMode, initDatabase, UPLOADS_DIR } from './server/src/config/database';
 import { createSeedDatabase, ensureSeededPdfs } from './server/src/seed';
 import publicRoutes from './server/src/routes/public';
 import adminRoutes from './server/src/routes/admin';
 import { resolveSafeUploadPath } from './server/src/middleware/upload';
+import { isSupabaseStorageUploadConfigured } from './server/src/services/supabaseStorage';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 
 async function bootstrap() {
-  // Initialize DB with deterministic seed data on first run and guarantee downloadable sample PDFs exist
-  getDb(createSeedDatabase);
+  // Initialize Supabase PostgreSQL (or local JSON fallback) and guarantee sample PDFs exist
+  await initDatabase(createSeedDatabase);
   ensureSeededPdfs();
 
   const app = express();
@@ -87,7 +88,6 @@ async function bootstrap() {
       '/certificates',
       '/catalog',
       '/contact',
-      '/quote',
       '/privacy',
       '/terms',
     ];
@@ -99,9 +99,14 @@ async function bootstrap() {
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   });
 
-  // Health endpoint
+  // Health endpoint (no credentials or hostnames exposed)
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, uploadsReady: fs.existsSync(UPLOADS_DIR) });
+    res.json({
+      ok: true,
+      uploadsReady: fs.existsSync(UPLOADS_DIR),
+      dbMode: getDbMode(),
+      storageConnected: isSupabaseStorageUploadConfigured(),
+    });
   });
 
   // Mount REST APIs
@@ -136,7 +141,7 @@ async function bootstrap() {
   });
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Zenth Enterprises server running at http://localhost:${PORT}`);
+    console.log(`WGM Safety Supplies server running at http://localhost:${PORT}`);
   });
 }
 

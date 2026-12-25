@@ -7,7 +7,7 @@ interface DynamicSEOProps {
 
 export function DynamicSEO({ title, description }: DynamicSEOProps) {
   useEffect(() => {
-    const fullTitle = title.includes('Zenth Enterprises') ? title : `${title} | Zenth Enterprises`;
+    const fullTitle = title.includes('WGM Safety Supplies') ? title : `${title} | WGM Safety Supplies`;
     document.title = fullTitle;
 
     if (description) {

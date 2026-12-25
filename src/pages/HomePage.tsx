@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, A11y } from 'swiper/modules';
 import { ArrowRight, ChevronLeft, ChevronRight, Calendar, MapPin, ShieldCheck, Layers, PackageCheck, FileCheck2 } from 'lucide-react';
@@ -64,7 +63,7 @@ export function HomePage() {
   return (
     <>
       <DynamicSEO
-        title={settings?.seo?.defaultTitle || 'Zenth Enterprises – Industrial Safety Gloves & PPE Exporter'}
+        title={settings?.seo?.defaultTitle || 'WGM Safety Supplies – Industrial Safety Gloves & PPE Exporter'}
         description={settings?.seo?.defaultDescription}
       />
 
@@ -74,7 +73,7 @@ export function HomePage() {
       ) : (
         <HeroSlider
           slides={slideData?.items || []}
-          autoplayMs={slideData?.sliderSettings?.autoplayMs ?? 6000}
+          autoplayMs={slideData?.sliderSettings?.autoplayMs ?? 3000}
           showIndicators={slideData?.sliderSettings?.showIndicators ?? true}
           pauseOnHover={slideData?.sliderSettings?.pauseOnHover ?? true}
         />
@@ -146,8 +145,11 @@ export function HomePage() {
           <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 items-stretch">
             <div className="relative min-h-[340px] lg:min-h-[540px] overflow-hidden">
               <SafeImage
-                src="/src/assets/images/hero_custom_manufacturing_1798190451797.jpg"
-                alt="Zenth Enterprises glove manufacturing floor"
+                src={
+                  slideData?.items?.find((s) => s.id === 'slide-6')?.desktopImage ||
+                  slideData?.items?.[slideData.items.length - 1]?.desktopImage
+                }
+                alt="WGM Safety Supplies glove manufacturing floor"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-[#101820]/25" />
@@ -322,33 +324,6 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 7. Bottom B2B Quotation Callout */}
-      <section className="bg-[#174D82] text-white py-14 sm:py-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              Ready to Source Bulk Industrial Safety Gloves?
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-white/80 max-w-2xl">
-              Add article numbers to your quotation basket or send your custom OEM specs directly to our export sales team.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Link
-              to="/quote"
-              className="px-6 py-3.5 bg-[#F5B820] hover:bg-[#dca212] text-[#101820] text-sm font-bold whitespace-nowrap transition-colors"
-            >
-              Request a Quote
-            </Link>
-            <Link
-              to="/contact"
-              className="px-6 py-3.5 border border-white/40 hover:border-white text-white text-sm font-semibold whitespace-nowrap transition-colors"
-            >
-              Contact Export Desk
-            </Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

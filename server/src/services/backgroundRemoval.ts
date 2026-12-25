@@ -5,6 +5,10 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { UPLOADS_DIR } from '../config/database';
 import { resolveSafeUploadPath } from '../middleware/upload';
+import {
+  downloadOwnSupabaseStorageObject,
+  extractOwnSupabaseStoragePath,
+} from './supabaseStorage';
 
 const execFileAsync = promisify(execFile);
 
@@ -81,15 +85,28 @@ export async function removeSolidBackground(
     );
   }
 
-  const inputPath = resolveAllowedLocalImage(options.imageUrl);
+  let inputPath = resolveAllowedLocalImage(options.imageUrl);
+  let tempInputPath: string | null = null;
+
+  if (!inputPath && extractOwnSupabaseStoragePath(options.imageUrl)) {
+    const downloaded = await downloadOwnSupabaseStorageObject(options.imageUrl);
+    if (downloaded) {
+      const dlExt = path.extname(downloaded.objectPath).toLowerCase() || '.png';
+      tempInputPath = path.join(UPLOADS_DIR, `tmp-bg-in-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${dlExt}`);
+      fs.writeFileSync(tempInputPath, downloaded.buffer);
+      inputPath = tempInputPath;
+    }
+  }
+
   if (!inputPath) {
     throw new Error(
-      'Source image must be an uploaded local image (/uploads/...) or project asset.'
+      'Source image must be an uploaded image in your storage bucket or project asset.'
     );
   }
 
   const ext = path.extname(inputPath).toLowerCase();
   if (!['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext)) {
+    if (tempInputPath && fs.existsSync(tempInputPath)) fs.unlinkSync(tempInputPath);
     throw new Error('Unsupported image format. Use JPG, PNG, or WebP.');
   }
 
@@ -97,7 +114,8 @@ export async function removeSolidBackground(
   const trim = options.trim !== false;
   const feather = options.featherEdges !== false;
 
-  const { stdout: dimRaw } = await execFileAsync('identify', ['-format', '%w %h', inputPath]);
+  try {
+    const { stdout: dimRaw } = await execFileAsync('identify', ['-format', '%w %h', inputPath]);
   const [rawW, rawH] = dimRaw.trim().split(/\s+/).map((n) => Number.parseInt(n, 10));
   if (!Number.isFinite(rawW) || !Number.isFinite(rawH) || rawW <= 0 || rawH <= 0) {
     throw new Error('Unable to read image dimensions.');
@@ -174,4 +192,13 @@ export async function removeSolidBackground(
     size: stats.size,
     mimeType: 'image/png',
   };
+  } finally {
+    if (tempInputPath && fs.existsSync(tempInputPath)) {
+      try {
+        fs.unlinkSync(tempInputPath);
+      } catch {
+        // Ignore temp cleanup failure
+      }
+    }
+  }
 }

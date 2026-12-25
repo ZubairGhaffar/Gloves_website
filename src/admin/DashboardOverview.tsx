@@ -30,7 +30,6 @@ export function DashboardOverview({ onNavigate }: { onNavigate: (tab: string) =>
     { label: 'Total Products', value: data.totalProducts, sub: `${data.publishedProducts} published`, tab: 'products' },
     { label: 'Active Categories', value: data.activeCategories, sub: 'Live in navigation', tab: 'categories' },
     { label: 'Featured Products', value: data.featuredProducts, sub: 'Homepage carousel', tab: 'products' },
-    { label: 'New Quotations', value: data.newQuotes, sub: 'Awaiting review', tab: 'quotes' },
     { label: 'Custom Inquiries', value: data.pendingCustomInquiries, sub: 'Pending OEM specs', tab: 'custom' },
     { label: 'Unread Messages', value: data.unreadMessages, sub: 'Contact inbox', tab: 'messages' },
     { label: 'Newsletter List', value: data.newsletterSubscribers, sub: 'Active consent', tab: 'newsletter' },
@@ -92,7 +91,7 @@ export function DashboardOverview({ onNavigate }: { onNavigate: (tab: string) =>
           </div>
           {(outboxData?.items || []).length === 0 ? (
             <p className="p-6 text-sm text-slate-500">
-              Email notifications triggered by quotes, custom inquiries, and contact forms appear here.
+              Email notifications triggered by custom inquiries and contact forms appear here.
             </p>
           ) : (
             <ul className="divide-y divide-slate-100 max-h-80 overflow-y-auto">

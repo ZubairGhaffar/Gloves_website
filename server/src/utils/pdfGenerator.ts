@@ -34,7 +34,7 @@ export function writeSimplePdf(
     '/F2 18 Tf',
     '1 1 1 rg',
     '48 760 Td',
-    `(${escapePdfText('ZENTH ENTERPRISES')}) Tj`,
+    `(${escapePdfText('WGM SAFETY SUPPLIES')}) Tj`,
     'ET',
     // Main title
     'BT',
@@ -78,7 +78,7 @@ export function writeSimplePdf(
     '/F1 8.5 Tf',
     '0.42 0.46 0.50 rg',
     '48 38 Td',
-    `(${escapePdfText('Zenth Enterprises | 13 KM Wazirabad Road, Sialkot, Pakistan | info@zenthent.com | Sample document pending client-verified upload')}) Tj`,
+    `(${escapePdfText('WGM Safety Supplies | 13 KM Wazirabad Road, Sialkot, Pakistan | info@zenthent.com | Sample document pending client-verified upload')}) Tj`,
     'ET'
   );
 

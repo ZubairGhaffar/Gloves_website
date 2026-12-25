@@ -5,7 +5,6 @@ import {
   ChevronDown,
   Search,
   Globe,
-  ClipboardList,
   Menu,
   X,
   ArrowRight,
@@ -16,7 +15,6 @@ import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../lib/api';
 import type { Category, SiteSettings } from '../lib/types';
 import { SUPPORTED_LANGUAGES, applyDocumentDirection } from '../lib/i18n';
-import { useQuoteStore } from '../store/quoteStore';
 import { useUiStore } from '../store/uiStore';
 import { BrandMark } from './BrandMark';
 import { SafeImage } from './SafeImage';
@@ -24,8 +22,6 @@ import { SafeImage } from './SafeImage';
 export function Header() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const items = useQuoteStore((s) => s.items);
-  const setQuoteDrawerOpen = useUiStore((s) => s.setQuoteDrawerOpen);
   const setSearchModalOpen = useUiStore((s) => s.setSearchModalOpen);
   const announcementDismissed = useUiStore((s) => s.announcementDismissed);
   const dismissAnnouncement = useUiStore((s) => s.dismissAnnouncement);
@@ -120,7 +116,7 @@ export function Header() {
       )}
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="shrink-0 focus-visible:outline-[#F5B820]" aria-label="Zenth Enterprises Home">
+        <Link to="/" className="shrink-0 focus-visible:outline-[#F5B820]" aria-label="WGM Safety Supplies Home">
           <BrandMark />
         </Link>
 
@@ -279,27 +275,6 @@ export function Header() {
 
           <button
             type="button"
-            onClick={() => setQuoteDrawerOpen(true)}
-            aria-label={`${t('nav.basket')} (${items.length} items)`}
-            className="relative p-2 text-slate-700 hover:text-[#101820] hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <ClipboardList className="w-[18px] h-[18px]" />
-            {items.length > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#101820] text-[#F5B820] text-[10px] font-mono font-bold flex items-center justify-center tabular-nums">
-                {items.length}
-              </span>
-            )}
-          </button>
-
-          <Link
-            to="/quote"
-            className="hidden sm:inline-flex items-center px-4 py-2 bg-[#F5B820] hover:bg-[#dca212] text-[#101820] text-xs font-bold tracking-wide transition-colors whitespace-nowrap shrink-0"
-          >
-            {t('nav.requestQuote')}
-          </Link>
-
-          <button
-            type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             className="xl:hidden p-2 text-[#101820] hover:bg-slate-100 transition-colors cursor-pointer"
@@ -413,15 +388,6 @@ export function Header() {
                     ))}
                   </div>
                 </div>
-              </div>
-
-              <div className="p-5 border-t border-slate-200 bg-[#F4F5F7]">
-                <Link
-                  to="/quote"
-                  className="block w-full text-center px-4 py-3 bg-[#F5B820] text-[#101820] text-sm font-bold"
-                >
-                  {t('nav.requestQuote')}
-                </Link>
               </div>
             </motion.div>
           </div>

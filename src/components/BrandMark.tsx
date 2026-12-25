@@ -12,9 +12,9 @@ export function BrandMark({ dark = false }: { dark?: boolean }) {
       >
         <rect width="36" height="36" rx="4" fill={dark ? '#F5B820' : '#101820'} />
         <path
-          d="M9 11H27L14.5 25H27"
+          d="M7.5 11L11.8 25L18 14L24.2 25L28.5 11"
           stroke={dark ? '#101820' : '#F5B820'}
-          strokeWidth="3.2"
+          strokeWidth="3"
           strokeLinecap="square"
           strokeLinejoin="miter"
         />
@@ -24,7 +24,7 @@ export function BrandMark({ dark = false }: { dark?: boolean }) {
           dark ? 'text-white' : 'text-[#101820]'
         }`}
       >
-        Zenth Enterprises
+        WGM Safety Supplies
       </span>
     </span>
   );

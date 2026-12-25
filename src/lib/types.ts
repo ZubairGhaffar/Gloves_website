@@ -272,6 +272,8 @@ export interface MediaItem {
   mimeType: string;
   size: number;
   altText?: string;
+  bucket?: string;
+  storagePath?: string;
   uploadedBy?: string;
   createdAt: string;
 }
@@ -336,7 +338,6 @@ export interface DashboardSummary {
   publishedProducts: number;
   activeCategories: number;
   featuredProducts: number;
-  newQuotes: number;
   pendingCustomInquiries: number;
   unreadMessages: number;
   newsletterSubscribers: number;
@@ -346,7 +347,7 @@ export interface DashboardSummary {
   catalogs: number;
   recentActivity: Array<{
     id: string;
-    type: 'quote' | 'custom' | 'message' | 'product';
+    type: 'custom' | 'message' | 'product';
     title: string;
     detail: string;
     timestamp: string;

@@ -5,7 +5,6 @@ import {
   Package,
   FolderTree,
   SlidersHorizontal,
-  ClipboardList,
   Wrench,
   Mail,
   CalendarDays,
@@ -30,14 +29,13 @@ import { HeroSlidesManager } from './HeroSlidesManager';
 import { InquiriesManager } from './InquiriesManager';
 import { ContentModulesManager, type ContentTab } from './ContentModulesManager';
 
-type AdminTab = 'overview' | 'products' | 'categories' | 'slides' | 'quotes' | 'custom' | 'messages' | ContentTab;
+type AdminTab = 'overview' | 'products' | 'categories' | 'slides' | 'custom' | 'messages' | ContentTab;
 
 const NAV_ITEMS: Array<{ id: AdminTab; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'slides', label: 'Hero Slider', icon: SlidersHorizontal },
   { id: 'categories', label: 'Categories', icon: FolderTree },
   { id: 'products', label: 'Products', icon: Package },
-  { id: 'quotes', label: 'Quotations', icon: ClipboardList },
   { id: 'custom', label: 'Custom OEM', icon: Wrench },
   { id: 'messages', label: 'Messages', icon: Mail },
   { id: 'exhibitions', label: 'Exhibitions', icon: CalendarDays },
@@ -68,7 +66,6 @@ export function AdminDashboard() {
     if (tab === 'products') return <ProductsManager />;
     if (tab === 'categories') return <CategoriesManager />;
     if (tab === 'slides') return <HeroSlidesManager />;
-    if (tab === 'quotes') return <InquiriesManager mode="quotes" />;
     if (tab === 'custom') return <InquiriesManager mode="custom" />;
     if (tab === 'messages') return <InquiriesManager mode="messages" />;
     return <ContentModulesManager tab={tab} />;

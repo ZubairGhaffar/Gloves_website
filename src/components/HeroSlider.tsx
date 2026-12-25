@@ -25,7 +25,7 @@ interface HeroSliderProps {
 
 export function HeroSlider({
   slides: rawSlides,
-  autoplayMs = 6000,
+  autoplayMs = 3000,
   showIndicators = true,
   pauseOnHover = true,
 }: HeroSliderProps) {
@@ -168,7 +168,7 @@ export function HeroSlider({
       if (!img) return;
       driftTweenRef.current = gsap.to(img, {
         scale: 1.055,
-        duration: Math.max(5.5, autoplayMs / 1000 + 1.5),
+        duration: Math.max(2.4, autoplayMs / 1000 + 0.8),
         ease: 'none',
       });
     },
@@ -194,12 +194,13 @@ export function HeroSlider({
       return;
     }
 
+    const fast = autoplayMs <= 3500;
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
     if (label) {
       tl.fromTo(
         label,
         { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.45 },
+        { opacity: 1, y: 0, duration: fast ? 0.28 : 0.45 },
         0,
       );
     }
@@ -211,31 +212,31 @@ export function HeroSlider({
           yPercent: 0,
           rotateZ: 0,
           opacity: 1,
-          duration: 0.68,
-          stagger: isMobile ? 0.012 : 0.016,
+          duration: fast ? 0.36 : 0.68,
+          stagger: fast ? (isMobile ? 0.006 : 0.008) : isMobile ? 0.012 : 0.016,
         },
-        0.04,
+        fast ? 0.02 : 0.04,
       );
     }
     if (desc) {
       tl.fromTo(
         desc,
         { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.52 },
-        0.24,
+        { opacity: 1, y: 0, duration: fast ? 0.3 : 0.52 },
+        fast ? 0.14 : 0.24,
       );
     }
     if (ctas.length) {
       tl.fromTo(
         ctas,
         { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.46, stagger: 0.08 },
-        0.34,
+        { opacity: 1, y: 0, duration: fast ? 0.28 : 0.46, stagger: fast ? 0.05 : 0.08 },
+        fast ? 0.2 : 0.34,
       );
     }
 
     textInTlRef.current = tl;
-  }, [reducedMotion, isMobile]);
+  }, [reducedMotion, isMobile, autoplayMs]);
 
   // Initial Grid-to-Slider intro GSAP timeline.
   useLayoutEffect(() => {
@@ -536,19 +537,22 @@ export function HeroSlider({
         },
       });
 
+      const fadeDur = Math.min(0.85, Math.max(0.45, (autoplayMs / 1000) * 0.34));
+      const zoomDur = Math.min(1.15, Math.max(0.65, fadeDur + 0.2));
+
       if (prevLayer && prev !== next) {
         gsap.set(prevLayer, { zIndex: 1, autoAlpha: 1 });
-        tl.to(prevLayer, { autoAlpha: 0, duration: 0.85, ease: 'power3.inOut' }, 0);
+        tl.to(prevLayer, { autoAlpha: 0, duration: fadeDur, ease: 'power3.inOut' }, 0);
         if (prevImg) {
-          tl.to(prevImg, { scale: 1.08, duration: 0.95, ease: 'power3.inOut' }, 0);
+          tl.to(prevImg, { scale: 1.06, duration: zoomDur, ease: 'power3.inOut' }, 0);
         }
       }
 
       if (nextLayer && nextImg) {
         gsap.set(nextLayer, { zIndex: 2, autoAlpha: 0 });
-        gsap.set(nextImg, { scale: 1.13 });
-        tl.to(nextLayer, { autoAlpha: 1, duration: 0.95, ease: 'power3.out' }, 0);
-        tl.to(nextImg, { scale: 1, duration: 1.15, ease: 'power3.out' }, 0);
+        gsap.set(nextImg, { scale: 1.1 });
+        tl.to(nextLayer, { autoAlpha: 1, duration: fadeDur + 0.06, ease: 'power3.out' }, 0);
+        tl.to(nextImg, { scale: 1, duration: zoomDur, ease: 'power3.out' }, 0);
       }
 
       bgTlRef.current = tl;
@@ -570,8 +574,8 @@ export function HeroSlider({
         textOutTweenRef.current = gsap.to(outTargets, {
           yPercent: -90,
           opacity: 0,
-          duration: 0.28,
-          stagger: { amount: 0.08, from: 'start' },
+          duration: Math.min(0.28, autoplayMs <= 2500 ? 0.18 : 0.28),
+          stagger: { amount: 0.05, from: 'start' },
           ease: 'power2.in',
           onComplete: () => {
             if (pendingIndexRef.current === next) {
@@ -583,7 +587,7 @@ export function HeroSlider({
         setTextIndex(next);
       }
     },
-    [totalSlides, introDone, reducedMotion, startAmbientZoom],
+    [totalSlides, introDone, reducedMotion, startAmbientZoom, autoplayMs],
   );
 
   const handlePrev = useCallback(() => {
@@ -761,15 +765,17 @@ export function HeroSlider({
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
 
-            {activeTextSlide.secondaryCtaLabel && activeTextSlide.secondaryCtaHref && (
-              <Link
-                data-hero-cta=""
-                to={activeTextSlide.secondaryCtaHref}
-                className="inline-flex items-center px-5 sm:px-7 py-3 sm:py-3.5 border border-white/40 hover:border-white hover:bg-white/10 text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors whitespace-nowrap will-change-transform"
-              >
-                {activeTextSlide.secondaryCtaLabel}
-              </Link>
-            )}
+            {activeTextSlide.secondaryCtaLabel &&
+              activeTextSlide.secondaryCtaHref &&
+              activeTextSlide.secondaryCtaHref !== '/quote' && (
+                <Link
+                  data-hero-cta=""
+                  to={activeTextSlide.secondaryCtaHref}
+                  className="inline-flex items-center px-5 sm:px-7 py-3 sm:py-3.5 border border-white/40 hover:border-white hover:bg-white/10 text-white text-xs sm:text-sm font-semibold tracking-wide transition-colors whitespace-nowrap will-change-transform"
+                >
+                  {activeTextSlide.secondaryCtaLabel}
+                </Link>
+              )}
           </div>
         </div>
       </div>

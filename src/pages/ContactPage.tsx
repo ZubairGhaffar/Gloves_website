@@ -72,7 +72,7 @@ export function ContactPage() {
     <>
       <DynamicSEO
         title="Contact Us"
-        description="Reach the Zenth Enterprises export sales desk in Sialkot, Pakistan for inquiries, sample orders, and distribution partnerships."
+        description="Reach the WGM Safety Supplies export sales desk in Sialkot, Pakistan for inquiries, sample orders, and distribution partnerships."
       />
       <section className="bg-[#101820] text-white industrial-grid py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -149,7 +149,7 @@ export function ContactPage() {
 
             <div className="bg-white border border-slate-200 overflow-hidden aspect-[4/3]">
               <iframe
-                title="Zenth Enterprises Location Map"
+                title="WGM Safety Supplies Location Map"
                 src={`https://maps.google.com/maps?q=${mapQuery}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
                 loading="lazy"
                 className="w-full h-full border-0"
@@ -170,7 +170,7 @@ export function ContactPage() {
                 <CheckCircle2 className="w-10 h-10 text-[#174D82] mx-auto mb-3" />
                 <h3 className="font-display text-3xl font-bold text-[#101820]">Message Received</h3>
                 <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-                  Thank you for contacting Zenth Enterprises. A member of our export team will respond shortly.
+                  Thank you for contacting WGM Safety Supplies. A member of our export team will respond shortly.
                 </p>
                 <button
                   type="button"

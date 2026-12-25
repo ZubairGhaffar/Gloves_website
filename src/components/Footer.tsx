@@ -45,7 +45,7 @@ export function Footer() {
           method: 'POST',
           body: JSON.stringify({ email: email.trim(), consent: true }),
         });
-        setFeedback({ type: 'ok', text: 'Subscribed successfully to Zenth Enterprises updates.' });
+        setFeedback({ type: 'ok', text: 'Subscribed successfully to WGM Safety Supplies updates.' });
         pushToast('Subscribed to newsletter.');
         setEmail('');
         setConsent(false);
@@ -72,7 +72,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand */}
           <div className="lg:col-span-3 space-y-5">
-            <Link to="/" aria-label="Zenth Enterprises Home">
+            <Link to="/" aria-label="WGM Safety Supplies Home">
               <BrandMark dark />
             </Link>
             <p className="text-sm text-white/65 leading-relaxed max-w-xs">
@@ -125,13 +125,12 @@ export function Footer() {
               <li><Link to="/certificates" className="hover:text-[#F5B820] transition-colors">Certificates</Link></li>
               <li><Link to="/catalog" className="hover:text-[#F5B820] transition-colors">Downloadable Catalogs</Link></li>
               <li><Link to="/contact" className="hover:text-[#F5B820] transition-colors">Contact Us</Link></li>
-              <li><Link to="/quote" className="hover:text-[#F5B820] transition-colors">Quotation Basket</Link></li>
             </ul>
           </div>
 
           {/* Categories */}
           <div className="lg:col-span-3">
-            <h3 className="font-display text-lg font-bold tracking-wide text-white mb-4">Glove Categories</h3>
+            <h3 className="font-display text-lg font-bold tracking-wide text-white mb-4">Product Categories</h3>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-sm text-white/65">
               {categories.map((cat) => (
                 <li key={cat.id}>
@@ -184,7 +183,7 @@ export function Footer() {
                     onChange={(e) => setConsent(e.target.checked)}
                     className="mt-0.5 accent-[#F5B820]"
                   />
-                  <span>I consent to receive export catalog and trade fair emails from Zenth Enterprises.</span>
+                  <span>I consent to receive export catalog and trade fair emails from WGM Safety Supplies.</span>
                 </label>
               )}
               {feedback && (
@@ -207,7 +206,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>&copy; {new Date().getFullYear()} {settings?.companyName || 'Zenth Enterprises'}. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {settings?.companyName || 'WGM Safety Supplies'}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5">
             <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link>

@@ -4,6 +4,12 @@ import { Router } from 'express';
 import { parse } from 'csv-parse/sync';
 import { getDb, updateDb } from '../config/database';
 import {
+  deleteUrlFromSupabaseStorage,
+  getSupabaseStorageBucket,
+  isSupabaseStorageUploadConfigured,
+  uploadBufferToSupabaseStorage,
+} from '../services/supabaseStorage';
+import {
   authRateLimiter,
   clearAuthCookie,
   hashPassword,
@@ -178,13 +184,6 @@ router.get('/auth/me', (req: AuthenticatedRequest, res) => {
 router.get('/dashboard', (_req, res) => {
   const db = getDb();
   const recentActivity = [
-    ...db.quotes.slice(0, 4).map((q) => ({
-      id: q.id,
-      type: 'quote' as const,
-      title: `Quotation ${q.referenceNumber}`,
-      detail: `${q.companyName} · ${q.items.length} item(s) · ${q.status}`,
-      timestamp: q.createdAt,
-    })),
     ...db.customInquiries.slice(0, 3).map((c) => ({
       id: c.id,
       type: 'custom' as const,
@@ -215,7 +214,6 @@ router.get('/dashboard', (_req, res) => {
     publishedProducts: db.products.filter((p) => p.status === 'published').length,
     activeCategories: db.categories.filter((c) => c.active && !c.archived).length,
     featuredProducts: db.products.filter((p) => p.featured && p.status === 'published').length,
-    newQuotes: db.quotes.filter((q) => q.status === 'New').length,
     pendingCustomInquiries: db.customInquiries.filter((c) => c.status === 'New' || c.status === 'Under Review').length,
     unreadMessages: db.messages.filter((m) => m.status === 'New').length,
     newsletterSubscribers: db.subscribers.filter((s) => s.active).length,
@@ -228,12 +226,43 @@ router.get('/dashboard', (_req, res) => {
 });
 
 // --- FILE UPLOAD & MEDIA LIBRARY ---
-router.post('/upload', uploadSingle.single('file'), (req: AuthenticatedRequest, res) => {
+router.post('/upload', uploadSingle.single('file'), async (req: AuthenticatedRequest, res) => {
   if (!req.file) {
     res.status(400).json({ error: 'Select a valid file to upload.' });
     return;
   }
-  const url = `/uploads/${req.file.filename}`;
+  let url = `/uploads/${req.file.filename}`;
+  let bucket: string | undefined;
+  let storagePath: string | undefined;
+
+  if (isSupabaseStorageUploadConfigured()) {
+    try {
+      const folder = req.file.mimetype.startsWith('image/') ? 'images' : 'documents';
+      storagePath = `${folder}/${req.file.filename}`;
+      bucket = getSupabaseStorageBucket();
+      const buffer = fs.readFileSync(req.file.path);
+      const cloudUrl = await uploadBufferToSupabaseStorage({
+        objectPath: storagePath,
+        buffer,
+        contentType: req.file.mimetype,
+      });
+      if (cloudUrl) {
+        url = cloudUrl;
+        // Remove local temp copy so Supabase Storage is the single source of truth
+        if (fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+      }
+    } catch (err) {
+      if (fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch { /* ignore */ }
+      }
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Failed to upload file to Supabase Storage bucket.',
+      });
+      return;
+    }
+  }
   const altText = typeof req.body?.altText === 'string' ? req.body.altText.trim() : req.file.originalname;
   const item = updateDb((db) => {
     const mediaItem = {
@@ -244,6 +273,8 @@ router.post('/upload', uploadSingle.single('file'), (req: AuthenticatedRequest, 
       mimeType: req.file!.mimetype,
       size: req.file!.size,
       altText,
+      bucket,
+      storagePath,
       uploadedBy: req.admin?.name || 'Admin',
       createdAt: new Date().toISOString(),
     };
@@ -281,20 +312,48 @@ router.post('/remove-background', async (req: AuthenticatedRequest, res) => {
       return;
     }
     const result = await removeSolidBackground(parsed.data);
+    let finalUrl = result.url;
+    let bucket: string | undefined;
+    let storagePath: string | undefined;
+    const localFile = resolveSafeUploadPath(result.filename);
+
+    if (isSupabaseStorageUploadConfigured() && localFile && fs.existsSync(localFile)) {
+      try {
+        storagePath = `cutouts/${result.filename}`;
+        bucket = getSupabaseStorageBucket();
+        const cloudUrl = await uploadBufferToSupabaseStorage({
+          objectPath: storagePath,
+          buffer: fs.readFileSync(localFile),
+          contentType: result.mimeType,
+        });
+        if (cloudUrl) {
+          finalUrl = cloudUrl;
+          fs.unlinkSync(localFile);
+        }
+      } catch (err) {
+        try { fs.unlinkSync(localFile); } catch { /* ignore */ }
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Failed to upload cutout PNG to Supabase Storage.',
+        });
+        return;
+      }
+    }
     updateDb((db) => {
       db.media.unshift({
         id: crypto.randomUUID(),
         filename: result.filename,
         originalName: `cutout-${result.filename}`,
-        url: result.url,
+        url: finalUrl,
         mimeType: result.mimeType,
         size: result.size,
         altText: 'Processed transparent product cutout',
+        bucket,
+        storagePath,
         uploadedBy: req.admin?.name || 'Admin',
         createdAt: new Date().toISOString(),
       });
     });
-    res.status(201).json(result);
+    res.status(201).json({ ...result, url: finalUrl });
   } catch (err) {
     res.status(400).json({
       error: err instanceof Error ? err.message : 'Unable to process background removal.',
@@ -302,7 +361,7 @@ router.post('/remove-background', async (req: AuthenticatedRequest, res) => {
   }
 });
 
-router.delete('/media/:id', requireRole(['super_admin', 'admin']), (req, res) => {
+router.delete('/media/:id', requireRole(['super_admin', 'admin']), async (req, res) => {
   const removed = updateDb((db) => {
     const idx = db.media.findIndex((m) => m.id === req.params.id);
     if (idx === -1) return null;
@@ -321,6 +380,12 @@ router.delete('/media/:id', requireRole(['super_admin', 'admin']), (req, res) =>
       } catch {
         // Ignore missing file on disk
       }
+    }
+  } else if (isSupabaseStorageUploadConfigured()) {
+    try {
+      await deleteUrlFromSupabaseStorage(removed.url);
+    } catch (err) {
+      console.error('[supabase-storage] delete failed:', err instanceof Error ? err.message : err);
     }
   }
   res.json({ deleted: true });
@@ -740,46 +805,6 @@ router.delete('/slides/:id', requireRole(['super_admin', 'admin']), (req, res) =
   });
   if (!deleted) {
     res.status(404).json({ error: 'Slide not found.' });
-    return;
-  }
-  res.json({ deleted: true });
-});
-
-// --- QUOTATION REQUESTS ---
-router.get('/quotes', (_req, res) => {
-  res.json({ items: getDb().quotes });
-});
-
-router.put('/quotes/:id', (req, res) => {
-  const parsed = statusUpdateSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid status update.' });
-    return;
-  }
-  const updated = updateDb((db) => {
-    const q = db.quotes.find((item) => item.id === req.params.id);
-    if (!q) return null;
-    q.status = parsed.data.status;
-    if (parsed.data.adminNotes !== undefined) q.adminNotes = parsed.data.adminNotes;
-    q.updatedAt = new Date().toISOString();
-    return q;
-  });
-  if (!updated) {
-    res.status(404).json({ error: 'Quotation request not found.' });
-    return;
-  }
-  res.json(updated);
-});
-
-router.delete('/quotes/:id', requireRole(['super_admin', 'admin']), (req, res) => {
-  const deleted = updateDb((db) => {
-    const idx = db.quotes.findIndex((q) => q.id === req.params.id);
-    if (idx === -1) return false;
-    db.quotes.splice(idx, 1);
-    return true;
-  });
-  if (!deleted) {
-    res.status(404).json({ error: 'Quotation request not found.' });
     return;
   }
   res.json({ deleted: true });

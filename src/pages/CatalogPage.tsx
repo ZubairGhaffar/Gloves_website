@@ -23,7 +23,7 @@ export function CatalogPage() {
     <>
       <DynamicSEO
         title="Downloadable Product Catalogs"
-        description="Preview and download the latest Zenth Enterprises industrial safety gloves catalog and previous editions in PDF format."
+        description="Preview and download the latest WGM Safety Supplies industrial safety gloves catalog and previous editions in PDF format."
       />
       <section className="bg-[#101820] text-white industrial-grid py-12 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">

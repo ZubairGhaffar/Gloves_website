@@ -6,7 +6,6 @@ import { ToastHost } from './components/ToastHost';
 import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { QuotePage } from './pages/QuotePage';
 import { CustomManufacturingPage } from './pages/CustomManufacturingPage';
 import { AboutPage } from './pages/AboutPage';
 import { ExhibitionsPage } from './pages/ExhibitionsPage';
@@ -36,7 +35,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/products/:slug" element={<ProductDetailPage />} />
-              <Route path="/quote" element={<QuotePage />} />
+              <Route path="/quote" element={<Navigate to="/contact" replace />} />
               <Route path="/custom-manufacturing" element={<CustomManufacturingPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/exhibitions" element={<ExhibitionsPage />} />
