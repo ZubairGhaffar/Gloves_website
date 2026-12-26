@@ -9,8 +9,16 @@ import { getDb, type StoredAdminUser } from '../config/database';
 export const AUTH_COOKIE_NAME = 'zenth_admin_session';
 
 // Never hardcode signing secrets; read process.env with a cryptographically random in-memory fallback.
-const JWT_SECRET = process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16
-  ? process.env.JWT_SECRET.trim()
+const hasConfiguredJwtSecret = Boolean(
+  process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16
+);
+if (!hasConfiguredJwtSecret && (process.env.VERCEL || process.env.NODE_ENV === 'production')) {
+  console.warn(
+    '[auth] JWT_SECRET is not set (or shorter than 16 chars). Admin sessions will reset on every cold start/restart.'
+  );
+}
+const JWT_SECRET = hasConfiguredJwtSecret
+  ? process.env.JWT_SECRET!.trim()
   : crypto.randomBytes(32).toString('hex');
 
 export interface AuthenticatedRequest extends Request {

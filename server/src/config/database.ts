@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import type {
   AdminUser,
@@ -48,9 +49,18 @@ export interface DatabaseSchema {
   };
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
+export const isServerlessRuntime = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+
+const BUNDLED_DB_PATH = path.resolve(process.cwd(), 'server', 'data', 'database.json');
+const DATA_DIR = isServerlessRuntime
+  ? path.join(os.tmpdir(), 'wgm-data')
+  : path.resolve(process.cwd(), 'server', 'data');
 const DB_PATH = path.join(DATA_DIR, 'database.json');
-export const UPLOADS_DIR = path.resolve(process.cwd(), 'server', 'uploads');
+export const UPLOADS_DIR = isServerlessRuntime
+  ? path.join(os.tmpdir(), 'wgm-uploads')
+  : path.resolve(process.cwd(), 'server', 'uploads');
 
 function ensureDirectories() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -69,15 +79,18 @@ function enrichShowcaseDefaults(db: DatabaseSchema): boolean {
 }
 
 function readLocalJsonDb(): DatabaseSchema | null {
-  if (!fs.existsSync(DB_PATH)) return null;
-  try {
-    const raw = fs.readFileSync(DB_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as DatabaseSchema;
-    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.categories)) {
-      return parsed;
+  const candidates = isServerlessRuntime ? [DB_PATH, BUNDLED_DB_PATH] : [DB_PATH];
+  for (const candidate of candidates) {
+    if (!fs.existsSync(candidate)) continue;
+    try {
+      const raw = fs.readFileSync(candidate, 'utf8');
+      const parsed = JSON.parse(raw) as DatabaseSchema;
+      if (parsed && typeof parsed === 'object' && Array.isArray(parsed.categories)) {
+        return parsed;
+      }
+    } catch {
+      // Ignore corrupt local file so caller can fall back safely
     }
-  } catch {
-    // Ignore corrupt local file so caller can fall back safely
   }
   return null;
 }
