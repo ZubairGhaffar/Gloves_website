@@ -169,6 +169,9 @@ var DEFAULT_SHOWCASE_BY_SLUG = {
 // server/src/config/supabaseDb.ts
 import pg from "pg";
 var { Pool } = pg;
+var isServerlessRuntime = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 var pool = null;
 function isSupabasePgConfigured() {
   return Boolean(
@@ -177,14 +180,19 @@ function isSupabasePgConfigured() {
 }
 function getPool() {
   if (pool) return pool;
+  const poolConfig = {
+    ssl: { rejectUnauthorized: false },
+    // Keep serverless pool tiny so concurrent cold starts never exhaust Supabase Session Pooler (limit: 15).
+    max: isServerlessRuntime ? 1 : 4,
+    idleTimeoutMillis: isServerlessRuntime ? 5e3 : 3e4,
+    connectionTimeoutMillis: 1e4,
+    allowExitOnIdle: isServerlessRuntime
+  };
   const databaseUrl = process.env.DATABASE_URL?.trim();
   if (databaseUrl) {
     pool = new Pool({
       connectionString: databaseUrl,
-      ssl: { rejectUnauthorized: false },
-      max: 8,
-      idleTimeoutMillis: 3e4,
-      connectionTimeoutMillis: 1e4
+      ...poolConfig
     });
     return pool;
   }
@@ -194,10 +202,7 @@ function getPool() {
     database: process.env.SUPABASE_DB_NAME?.trim() || "postgres",
     user: process.env.SUPABASE_DB_USER?.trim() || "postgres",
     password: process.env.SUPABASE_DB_PASSWORD,
-    ssl: { rejectUnauthorized: false },
-    max: 8,
-    idleTimeoutMillis: 3e4,
-    connectionTimeoutMillis: 1e4
+    ...poolConfig
   });
   return pool;
 }
@@ -368,67 +373,57 @@ async function ensureSupabaseSchema() {
   }
 }
 async function isSupabasePopulated() {
-  const { rows } = await getPool().query(
-    "SELECT (SELECT COUNT(*) FROM public.categories) + (SELECT COUNT(*) FROM public.site_settings) AS cnt"
-  );
-  return Number(rows[0]?.cnt || 0) > 0;
+  try {
+    const { rows } = await getPool().query(
+      "SELECT (SELECT COUNT(*) FROM public.categories) + (SELECT COUNT(*) FROM public.site_settings) AS cnt"
+    );
+    return Number(rows[0]?.cnt || 0) > 0;
+  } catch (err) {
+    const pgCode = err?.code;
+    if (pgCode === "42P01") return false;
+    throw err;
+  }
 }
 async function loadDatabaseFromSupabase() {
-  const p = getPool();
-  const [
-    adminUsers,
-    categories,
-    products,
-    heroSlides,
-    customInquiries,
-    messages,
-    exhibitions,
-    certificates,
-    catalogs,
-    subscribers,
-    media,
-    outbox,
-    settings,
-    counters
-  ] = await Promise.all([
-    p.query("SELECT data FROM public.admin_users ORDER BY created_at ASC"),
-    p.query("SELECT data FROM public.categories ORDER BY display_order ASC, name ASC"),
-    p.query("SELECT data FROM public.products ORDER BY created_at DESC"),
-    p.query("SELECT data FROM public.hero_slides ORDER BY display_order ASC"),
-    p.query("SELECT data FROM public.custom_inquiries ORDER BY created_at DESC"),
-    p.query("SELECT data FROM public.contact_messages ORDER BY created_at DESC"),
-    p.query("SELECT data FROM public.exhibitions ORDER BY start_date DESC NULLS LAST"),
-    p.query("SELECT data FROM public.certificates ORDER BY display_order ASC"),
-    p.query("SELECT data FROM public.catalogs ORDER BY is_current DESC, year DESC"),
-    p.query("SELECT data FROM public.subscribers ORDER BY subscribed_at DESC"),
-    p.query("SELECT data FROM public.media ORDER BY created_at DESC"),
-    p.query("SELECT data FROM public.outbox_emails ORDER BY created_at DESC"),
-    p.query("SELECT data FROM public.site_settings WHERE id = $1", ["main"]),
-    p.query(
-      "SELECT quote, custom_inquiry FROM public.app_counters WHERE id = $1",
-      ["main"]
-    )
-  ]);
-  if (!settings.rows[0]?.data) {
+  const { rows } = await getPool().query(`
+    SELECT json_build_object(
+      'adminUsers', COALESCE((SELECT json_agg(data ORDER BY created_at ASC) FROM public.admin_users), '[]'::json),
+      'categories', COALESCE((SELECT json_agg(data ORDER BY display_order ASC, name ASC) FROM public.categories), '[]'::json),
+      'products', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.products), '[]'::json),
+      'heroSlides', COALESCE((SELECT json_agg(data ORDER BY display_order ASC) FROM public.hero_slides), '[]'::json),
+      'customInquiries', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.custom_inquiries), '[]'::json),
+      'messages', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.contact_messages), '[]'::json),
+      'exhibitions', COALESCE((SELECT json_agg(data ORDER BY start_date DESC NULLS LAST) FROM public.exhibitions), '[]'::json),
+      'certificates', COALESCE((SELECT json_agg(data ORDER BY display_order ASC) FROM public.certificates), '[]'::json),
+      'catalogs', COALESCE((SELECT json_agg(data ORDER BY is_current DESC, year DESC) FROM public.catalogs), '[]'::json),
+      'subscribers', COALESCE((SELECT json_agg(data ORDER BY subscribed_at DESC) FROM public.subscribers), '[]'::json),
+      'media', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.media), '[]'::json),
+      'outbox', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.outbox_emails), '[]'::json),
+      'settings', (SELECT data FROM public.site_settings WHERE id = 'main'),
+      'counters', (SELECT json_build_object('quote', quote, 'customInquiry', custom_inquiry) FROM public.app_counters WHERE id = 'main')
+    ) AS payload
+  `);
+  const payload = rows[0]?.payload;
+  if (!payload?.settings) {
     throw new Error("Supabase site_settings row is missing.");
   }
   return {
-    adminUsers: adminUsers.rows.map((r) => r.data),
-    categories: categories.rows.map((r) => r.data),
-    products: products.rows.map((r) => r.data),
-    heroSlides: heroSlides.rows.map((r) => r.data),
-    customInquiries: customInquiries.rows.map((r) => r.data),
-    messages: messages.rows.map((r) => r.data),
-    exhibitions: exhibitions.rows.map((r) => r.data),
-    certificates: certificates.rows.map((r) => r.data),
-    catalogs: catalogs.rows.map((r) => r.data),
-    subscribers: subscribers.rows.map((r) => r.data),
-    media: media.rows.map((r) => r.data),
-    outbox: outbox.rows.map((r) => r.data),
-    settings: settings.rows[0].data,
+    adminUsers: payload.adminUsers || [],
+    categories: payload.categories || [],
+    products: payload.products || [],
+    heroSlides: payload.heroSlides || [],
+    customInquiries: payload.customInquiries || [],
+    messages: payload.messages || [],
+    exhibitions: payload.exhibitions || [],
+    certificates: payload.certificates || [],
+    catalogs: payload.catalogs || [],
+    subscribers: payload.subscribers || [],
+    media: payload.media || [],
+    outbox: payload.outbox || [],
+    settings: payload.settings,
     counters: {
-      quote: counters.rows[0]?.quote ?? 1e3,
-      customInquiry: counters.rows[0]?.custom_inquiry ?? 500
+      quote: payload.counters?.quote ?? 1e3,
+      customInquiry: payload.counters?.customInquiry ?? 500
     }
   };
 }
@@ -616,13 +611,13 @@ async function saveDatabaseToSupabase(db) {
 }
 
 // server/src/config/database.ts
-var isServerlessRuntime = Boolean(
+var isServerlessRuntime2 = Boolean(
   process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
 );
 var BUNDLED_DB_PATH = path.resolve(process.cwd(), "server", "data", "database.json");
-var DATA_DIR = isServerlessRuntime ? path.join(os.tmpdir(), "wgm-data") : path.resolve(process.cwd(), "server", "data");
+var DATA_DIR = isServerlessRuntime2 ? path.join(os.tmpdir(), "wgm-data") : path.resolve(process.cwd(), "server", "data");
 var DB_PATH = path.join(DATA_DIR, "database.json");
-var UPLOADS_DIR = isServerlessRuntime ? path.join(os.tmpdir(), "wgm-uploads") : path.resolve(process.cwd(), "server", "uploads");
+var UPLOADS_DIR = isServerlessRuntime2 ? path.join(os.tmpdir(), "wgm-uploads") : path.resolve(process.cwd(), "server", "uploads");
 function ensureDirectories() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
@@ -638,7 +633,7 @@ function enrichShowcaseDefaults(db) {
   return mutated;
 }
 function readLocalJsonDb() {
-  const candidates = isServerlessRuntime ? [DB_PATH, BUNDLED_DB_PATH] : [DB_PATH];
+  const candidates = isServerlessRuntime2 ? [DB_PATH, BUNDLED_DB_PATH] : [DB_PATH];
   for (const candidate of candidates) {
     if (!fs.existsSync(candidate)) continue;
     try {
@@ -662,8 +657,46 @@ var cachedDb = null;
 var supabaseActive = false;
 var syncChain = Promise.resolve();
 var lastSyncError = null;
+var lastHydratedAt = 0;
+var refreshPromise = null;
 function getDbMode() {
   return supabaseActive ? "supabase-postgres" : "local-json";
+}
+async function ensureFreshDb(force = false) {
+  if (!isServerlessRuntime2 || !isSupabasePgConfigured()) return;
+  if (!supabaseActive) {
+    try {
+      const remote = await loadDatabaseFromSupabase();
+      enrichShowcaseDefaults(remote);
+      cachedDb = remote;
+      supabaseActive = true;
+      lastSyncError = null;
+      lastHydratedAt = Date.now();
+    } catch (err) {
+      lastSyncError = err instanceof Error ? err.message : String(err);
+    }
+    return;
+  }
+  const maxAgeMs = force ? 0 : 1500;
+  if (Date.now() - lastHydratedAt < maxAgeMs) return;
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        await flushDbSync();
+        const remote = await loadDatabaseFromSupabase();
+        enrichShowcaseDefaults(remote);
+        cachedDb = remote;
+        lastHydratedAt = Date.now();
+        lastSyncError = null;
+      } catch (err) {
+        lastSyncError = err instanceof Error ? err.message : String(err);
+        console.error("[supabase-refresh] failed to refresh database snapshot:", lastSyncError);
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  await refreshPromise;
 }
 function queueSupabaseSync(snapshot) {
   if (!supabaseActive) return;
@@ -681,34 +714,47 @@ async function flushDbSync() {
 async function initDatabase(initialFactory) {
   ensureDirectories();
   if (isSupabasePgConfigured()) {
-    try {
-      await ensureSupabaseSchema();
-      const populated = await isSupabasePopulated();
-      if (populated) {
-        const remote = await loadDatabaseFromSupabase();
-        const enriched = enrichShowcaseDefaults(remote);
-        cachedDb = remote;
-        supabaseActive = true;
-        writeLocalJsonDb(remote);
-        if (enriched) {
-          await saveDatabaseToSupabase(remote);
+    const maxAttempts = isServerlessRuntime2 ? 3 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const populated = await isSupabasePopulated();
+        if (populated) {
+          const remote = await loadDatabaseFromSupabase();
+          const enriched = enrichShowcaseDefaults(remote);
+          cachedDb = remote;
+          supabaseActive = true;
+          lastHydratedAt = Date.now();
+          lastSyncError = null;
+          writeLocalJsonDb(remote);
+          if (enriched) {
+            await saveDatabaseToSupabase(remote);
+          }
+          console.log("[database] Connected to Supabase PostgreSQL (hydrated from online tables).");
+          return cachedDb;
         }
-        console.log("[database] Connected to Supabase PostgreSQL (hydrated from online tables).");
+        await ensureSupabaseSchema();
+        const seed = readLocalJsonDb() ?? initialFactory();
+        enrichShowcaseDefaults(seed);
+        await saveDatabaseToSupabase(seed);
+        cachedDb = seed;
+        supabaseActive = true;
+        lastHydratedAt = Date.now();
+        lastSyncError = null;
+        writeLocalJsonDb(seed);
+        console.log("[database] Connected to Supabase PostgreSQL (initial data migrated).");
         return cachedDb;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        lastSyncError = msg;
+        const isTransientPool = msg.includes("EMAXCONNSESSION") || msg.includes("max clients") || msg.includes("timeout");
+        if (isTransientPool && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 250 * attempt + Math.floor(Math.random() * 250)));
+          continue;
+        }
+        console.error("[database] Supabase PostgreSQL init failed, falling back to local JSON:", msg);
+        supabaseActive = false;
+        break;
       }
-      const seed = readLocalJsonDb() ?? initialFactory();
-      enrichShowcaseDefaults(seed);
-      await saveDatabaseToSupabase(seed);
-      cachedDb = seed;
-      supabaseActive = true;
-      writeLocalJsonDb(seed);
-      console.log("[database] Connected to Supabase PostgreSQL (initial data migrated).");
-      return cachedDb;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error("[database] Supabase PostgreSQL init failed, falling back to local JSON:", msg);
-      supabaseActive = false;
-      lastSyncError = msg;
     }
   }
   return getDb(initialFactory);
@@ -2132,7 +2178,7 @@ var messageStatusSchema = z.object({
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 var AUTH_COOKIE_NAME = "zenth_admin_session";
 var hasConfiguredJwtSecret = Boolean(
   process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16
@@ -3972,7 +4018,7 @@ var admin_default = router2;
 async function createApp() {
   const isProduction = process.env.NODE_ENV === "production";
   await initDatabase(createSeedDatabase);
-  if (!isServerlessRuntime) {
+  if (!isServerlessRuntime2) {
     ensureSeededPdfs();
   }
   const app = express();
@@ -4047,7 +4093,8 @@ Sitemap: ${baseUrl}/sitemap.xml
       `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
     );
   });
-  app.get("/api/health", (_req, res) => {
+  app.get("/api/health", async (_req, res) => {
+    await ensureFreshDb(false);
     res.json({
       ok: true,
       uploadsReady: fs7.existsSync(UPLOADS_DIR),
@@ -4055,7 +4102,12 @@ Sitemap: ${baseUrl}/sitemap.xml
       storageConnected: isSupabaseStorageUploadConfigured()
     });
   });
-  app.use("/api", (req, res, next) => {
+  app.use("/api", async (req, res, next) => {
+    if (isServerlessRuntime2 && req.path !== "/health") {
+      const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
+      const isSettingsOrAdmin = req.path === "/settings" || req.path.startsWith("/admin");
+      await ensureFreshDb(isMutation || isSettingsOrAdmin);
+    }
     if (!["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
       next();
       return;
@@ -4078,7 +4130,7 @@ Sitemap: ${baseUrl}/sitemap.xml
   app.use("/api/*", (_req, res) => {
     res.status(404).json({ error: "API endpoint not found." });
   });
-  if (isServerlessRuntime) {
+  if (isServerlessRuntime2) {
     app.use(attachErrorHandler(isProduction));
   }
   return app;

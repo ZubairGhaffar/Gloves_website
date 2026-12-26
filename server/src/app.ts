@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import {
+  ensureFreshDb,
   flushDbSync,
   getDb,
   getDbMode,
@@ -124,7 +125,8 @@ export async function createApp(): Promise<express.Express> {
   });
 
   // Health endpoint (no credentials or hostnames exposed)
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
+    await ensureFreshDb(false);
     res.json({
       ok: true,
       uploadsReady: fs.existsSync(UPLOADS_DIR),
@@ -133,8 +135,13 @@ export async function createApp(): Promise<express.Express> {
     });
   });
 
-  // Ensure any queued Supabase PostgreSQL sync finishes before serverless functions freeze.
-  app.use('/api', (req, res, next) => {
+  // On serverless runtimes, refresh cached DB snapshot across containers and await writes before response ends.
+  app.use('/api', async (req, res, next) => {
+    if (isServerlessRuntime && req.path !== '/health') {
+      const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
+      const isSettingsOrAdmin = req.path === '/settings' || req.path.startsWith('/admin');
+      await ensureFreshDb(isMutation || isSettingsOrAdmin);
+    }
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
       next();
       return;

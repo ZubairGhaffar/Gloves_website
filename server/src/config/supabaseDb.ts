@@ -17,6 +17,10 @@ import type { DatabaseSchema, StoredAdminUser } from './database';
 
 const { Pool } = pg;
 
+const isServerlessRuntime = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+
 let pool: pg.Pool | null = null;
 
 export function isSupabasePgConfigured(): boolean {
@@ -29,14 +33,20 @@ export function isSupabasePgConfigured(): boolean {
 function getPool(): pg.Pool {
   if (pool) return pool;
 
+  const poolConfig = {
+    ssl: { rejectUnauthorized: false },
+    // Keep serverless pool tiny so concurrent cold starts never exhaust Supabase Session Pooler (limit: 15).
+    max: isServerlessRuntime ? 1 : 4,
+    idleTimeoutMillis: isServerlessRuntime ? 5_000 : 30_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: isServerlessRuntime,
+  };
+
   const databaseUrl = process.env.DATABASE_URL?.trim();
   if (databaseUrl) {
     pool = new Pool({
       connectionString: databaseUrl,
-      ssl: { rejectUnauthorized: false },
-      max: 8,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 10_000,
+      ...poolConfig,
     });
     return pool;
   }
@@ -47,10 +57,7 @@ function getPool(): pg.Pool {
     database: process.env.SUPABASE_DB_NAME?.trim() || 'postgres',
     user: process.env.SUPABASE_DB_USER?.trim() || 'postgres',
     password: process.env.SUPABASE_DB_PASSWORD,
-    ssl: { rejectUnauthorized: false },
-    max: 8,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
+    ...poolConfig,
   });
 
   return pool;
@@ -225,70 +232,79 @@ export async function ensureSupabaseSchema(): Promise<void> {
 }
 
 export async function isSupabasePopulated(): Promise<boolean> {
-  const { rows } = await getPool().query<{ cnt: string }>(
-    'SELECT (SELECT COUNT(*) FROM public.categories) + (SELECT COUNT(*) FROM public.site_settings) AS cnt'
-  );
-  return Number(rows[0]?.cnt || 0) > 0;
+  try {
+    const { rows } = await getPool().query<{ cnt: string }>(
+      'SELECT (SELECT COUNT(*) FROM public.categories) + (SELECT COUNT(*) FROM public.site_settings) AS cnt'
+    );
+    return Number(rows[0]?.cnt || 0) > 0;
+  } catch (err) {
+    // Missing table (undefined_table = 42P01) means schema hasn't been created yet.
+    const pgCode = (err as { code?: string })?.code;
+    if (pgCode === '42P01') return false;
+    throw err;
+  }
 }
 
 export async function loadDatabaseFromSupabase(): Promise<DatabaseSchema> {
-  const p = getPool();
-  const [
-    adminUsers,
-    categories,
-    products,
-    heroSlides,
-    customInquiries,
-    messages,
-    exhibitions,
-    certificates,
-    catalogs,
-    subscribers,
-    media,
-    outbox,
-    settings,
-    counters,
-  ] = await Promise.all([
-    p.query<{ data: StoredAdminUser }>('SELECT data FROM public.admin_users ORDER BY created_at ASC'),
-    p.query<{ data: Category }>('SELECT data FROM public.categories ORDER BY display_order ASC, name ASC'),
-    p.query<{ data: Product }>('SELECT data FROM public.products ORDER BY created_at DESC'),
-    p.query<{ data: HeroSlide }>('SELECT data FROM public.hero_slides ORDER BY display_order ASC'),
-    p.query<{ data: CustomManufacturingRequest }>('SELECT data FROM public.custom_inquiries ORDER BY created_at DESC'),
-    p.query<{ data: ContactMessage }>('SELECT data FROM public.contact_messages ORDER BY created_at DESC'),
-    p.query<{ data: Exhibition }>('SELECT data FROM public.exhibitions ORDER BY start_date DESC NULLS LAST'),
-    p.query<{ data: Certificate }>('SELECT data FROM public.certificates ORDER BY display_order ASC'),
-    p.query<{ data: Catalog }>('SELECT data FROM public.catalogs ORDER BY is_current DESC, year DESC'),
-    p.query<{ data: NewsletterSubscriber }>('SELECT data FROM public.subscribers ORDER BY subscribed_at DESC'),
-    p.query<{ data: MediaItem }>('SELECT data FROM public.media ORDER BY created_at DESC'),
-    p.query<{ data: OutboxEmail }>('SELECT data FROM public.outbox_emails ORDER BY created_at DESC'),
-    p.query<{ data: SiteSettings }>('SELECT data FROM public.site_settings WHERE id = $1', ['main']),
-    p.query<{ quote: number; custom_inquiry: number }>(
-      'SELECT quote, custom_inquiry FROM public.app_counters WHERE id = $1',
-      ['main']
-    ),
-  ]);
+  // Single round-trip JSON aggregation using 1 pooled connection instead of 14 parallel queries.
+  const { rows } = await getPool().query<{
+    payload: {
+      adminUsers: StoredAdminUser[];
+      categories: Category[];
+      products: Product[];
+      heroSlides: HeroSlide[];
+      customInquiries: CustomManufacturingRequest[];
+      messages: ContactMessage[];
+      exhibitions: Exhibition[];
+      certificates: Certificate[];
+      catalogs: Catalog[];
+      subscribers: NewsletterSubscriber[];
+      media: MediaItem[];
+      outbox: OutboxEmail[];
+      settings: SiteSettings | null;
+      counters: { quote: number; customInquiry: number } | null;
+    };
+  }>(`
+    SELECT json_build_object(
+      'adminUsers', COALESCE((SELECT json_agg(data ORDER BY created_at ASC) FROM public.admin_users), '[]'::json),
+      'categories', COALESCE((SELECT json_agg(data ORDER BY display_order ASC, name ASC) FROM public.categories), '[]'::json),
+      'products', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.products), '[]'::json),
+      'heroSlides', COALESCE((SELECT json_agg(data ORDER BY display_order ASC) FROM public.hero_slides), '[]'::json),
+      'customInquiries', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.custom_inquiries), '[]'::json),
+      'messages', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.contact_messages), '[]'::json),
+      'exhibitions', COALESCE((SELECT json_agg(data ORDER BY start_date DESC NULLS LAST) FROM public.exhibitions), '[]'::json),
+      'certificates', COALESCE((SELECT json_agg(data ORDER BY display_order ASC) FROM public.certificates), '[]'::json),
+      'catalogs', COALESCE((SELECT json_agg(data ORDER BY is_current DESC, year DESC) FROM public.catalogs), '[]'::json),
+      'subscribers', COALESCE((SELECT json_agg(data ORDER BY subscribed_at DESC) FROM public.subscribers), '[]'::json),
+      'media', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.media), '[]'::json),
+      'outbox', COALESCE((SELECT json_agg(data ORDER BY created_at DESC) FROM public.outbox_emails), '[]'::json),
+      'settings', (SELECT data FROM public.site_settings WHERE id = 'main'),
+      'counters', (SELECT json_build_object('quote', quote, 'customInquiry', custom_inquiry) FROM public.app_counters WHERE id = 'main')
+    ) AS payload
+  `);
 
-  if (!settings.rows[0]?.data) {
+  const payload = rows[0]?.payload;
+  if (!payload?.settings) {
     throw new Error('Supabase site_settings row is missing.');
   }
 
   return {
-    adminUsers: adminUsers.rows.map((r) => r.data),
-    categories: categories.rows.map((r) => r.data),
-    products: products.rows.map((r) => r.data),
-    heroSlides: heroSlides.rows.map((r) => r.data),
-    customInquiries: customInquiries.rows.map((r) => r.data),
-    messages: messages.rows.map((r) => r.data),
-    exhibitions: exhibitions.rows.map((r) => r.data),
-    certificates: certificates.rows.map((r) => r.data),
-    catalogs: catalogs.rows.map((r) => r.data),
-    subscribers: subscribers.rows.map((r) => r.data),
-    media: media.rows.map((r) => r.data),
-    outbox: outbox.rows.map((r) => r.data),
-    settings: settings.rows[0].data,
+    adminUsers: payload.adminUsers || [],
+    categories: payload.categories || [],
+    products: payload.products || [],
+    heroSlides: payload.heroSlides || [],
+    customInquiries: payload.customInquiries || [],
+    messages: payload.messages || [],
+    exhibitions: payload.exhibitions || [],
+    certificates: payload.certificates || [],
+    catalogs: payload.catalogs || [],
+    subscribers: payload.subscribers || [],
+    media: payload.media || [],
+    outbox: payload.outbox || [],
+    settings: payload.settings,
     counters: {
-      quote: counters.rows[0]?.quote ?? 1000,
-      customInquiry: counters.rows[0]?.custom_inquiry ?? 500,
+      quote: payload.counters?.quote ?? 1000,
+      customInquiry: payload.counters?.customInquiry ?? 500,
     },
   };
 }

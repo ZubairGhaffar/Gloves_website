@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import type { Request, Response, NextFunction } from 'express';
 import type { AdminRole, AdminUser } from '../../../src/lib/types';
 import { getDb, type StoredAdminUser } from '../config/database';

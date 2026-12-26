@@ -106,6 +106,8 @@ let cachedDb: DatabaseSchema | null = null;
 let supabaseActive = false;
 let syncChain: Promise<void> = Promise.resolve();
 let lastSyncError: string | null = null;
+let lastHydratedAt = 0;
+let refreshPromise: Promise<void> | null = null;
 
 export function getDbMode(): 'supabase-postgres' | 'local-json' {
   return supabaseActive ? 'supabase-postgres' : 'local-json';
@@ -113,6 +115,50 @@ export function getDbMode(): 'supabase-postgres' | 'local-json' {
 
 export function getLastSyncError(): string | null {
   return lastSyncError;
+}
+
+/**
+ * On serverless runtimes, ensures warm containers stay in sync with updates
+ * written by other containers (and retries once if cold start hit EMAXCONNSESSION).
+ */
+export async function ensureFreshDb(force = false): Promise<void> {
+  if (!isServerlessRuntime || !isSupabasePgConfigured()) return;
+
+  if (!supabaseActive) {
+    try {
+      const remote = await loadDatabaseFromSupabase();
+      enrichShowcaseDefaults(remote);
+      cachedDb = remote;
+      supabaseActive = true;
+      lastSyncError = null;
+      lastHydratedAt = Date.now();
+    } catch (err) {
+      lastSyncError = err instanceof Error ? err.message : String(err);
+    }
+    return;
+  }
+
+  const maxAgeMs = force ? 0 : 1_500;
+  if (Date.now() - lastHydratedAt < maxAgeMs) return;
+
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        await flushDbSync();
+        const remote = await loadDatabaseFromSupabase();
+        enrichShowcaseDefaults(remote);
+        cachedDb = remote;
+        lastHydratedAt = Date.now();
+        lastSyncError = null;
+      } catch (err) {
+        lastSyncError = err instanceof Error ? err.message : String(err);
+        console.error('[supabase-refresh] failed to refresh database snapshot:', lastSyncError);
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  await refreshPromise;
 }
 
 function queueSupabaseSync(snapshot: DatabaseSchema): void {
@@ -143,36 +189,50 @@ export async function initDatabase(initialFactory: () => DatabaseSchema): Promis
   ensureDirectories();
 
   if (isSupabasePgConfigured()) {
-    try {
-      await ensureSupabaseSchema();
-      const populated = await isSupabasePopulated();
-      if (populated) {
-        const remote = await loadDatabaseFromSupabase();
-        const enriched = enrichShowcaseDefaults(remote);
-        cachedDb = remote;
-        supabaseActive = true;
-        writeLocalJsonDb(remote);
-        if (enriched) {
-          await saveDatabaseToSupabase(remote);
+    const maxAttempts = isServerlessRuntime ? 3 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const populated = await isSupabasePopulated();
+        if (populated) {
+          const remote = await loadDatabaseFromSupabase();
+          const enriched = enrichShowcaseDefaults(remote);
+          cachedDb = remote;
+          supabaseActive = true;
+          lastHydratedAt = Date.now();
+          lastSyncError = null;
+          writeLocalJsonDb(remote);
+          if (enriched) {
+            await saveDatabaseToSupabase(remote);
+          }
+          console.log('[database] Connected to Supabase PostgreSQL (hydrated from online tables).');
+          return cachedDb;
         }
-        console.log('[database] Connected to Supabase PostgreSQL (hydrated from online tables).');
-        return cachedDb;
-      }
 
-      // First-time migration: prefer existing local JSON database (preserving admin/edits)
-      const seed = readLocalJsonDb() ?? initialFactory();
-      enrichShowcaseDefaults(seed);
-      await saveDatabaseToSupabase(seed);
-      cachedDb = seed;
-      supabaseActive = true;
-      writeLocalJsonDb(seed);
-      console.log('[database] Connected to Supabase PostgreSQL (initial data migrated).');
-      return cachedDb;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error('[database] Supabase PostgreSQL init failed, falling back to local JSON:', msg);
-      supabaseActive = false;
-      lastSyncError = msg;
+        // First-time migration: ensure schema exists, then migrate existing local JSON database.
+        await ensureSupabaseSchema();
+        const seed = readLocalJsonDb() ?? initialFactory();
+        enrichShowcaseDefaults(seed);
+        await saveDatabaseToSupabase(seed);
+        cachedDb = seed;
+        supabaseActive = true;
+        lastHydratedAt = Date.now();
+        lastSyncError = null;
+        writeLocalJsonDb(seed);
+        console.log('[database] Connected to Supabase PostgreSQL (initial data migrated).');
+        return cachedDb;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        lastSyncError = msg;
+        const isTransientPool =
+          msg.includes('EMAXCONNSESSION') || msg.includes('max clients') || msg.includes('timeout');
+        if (isTransientPool && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 250 * attempt + Math.floor(Math.random() * 250)));
+          continue;
+        }
+        console.error('[database] Supabase PostgreSQL init failed, falling back to local JSON:', msg);
+        supabaseActive = false;
+        break;
+      }
     }
   }
 
