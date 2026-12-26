@@ -49,7 +49,7 @@ export function ProductShowcaseSection({
               Featured Product Lines
             </h2>
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              {/* Precision-manufactured industrial gloves, leather goods, and export-ready product lines staged for global distributors and private-label partners. */}
+              Hello World
             </p>
           </div>
 
